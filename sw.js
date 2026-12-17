@@ -1,55 +1,27 @@
-const CACHE_NAME = 'calendar-planner-v1';
-const urlsToCache = [
-  '/calendar-planner/',
-  '/calendar-planner/index.html',
-  '/calendar-planner/manifest.json'
-];
-
+// Cache only the Planner shell, never calendar records, coordinates or third-party requests.
+const shell = new URL('index.html', self.registration.scope).href;
+const cacheName = 'calendar-planner-shell-v2';
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request, {cache:'no-cache'});
+    if (response.ok && response.type === 'basic' && response.headers.get('content-type')?.includes('text/html')) {
+      try { await (await caches.open(cacheName)).put(shell, response.clone()); } catch {}
+    }
+    return response;
+  } catch (error) {
+    const cached = await caches.match(shell, {cacheName}) || await caches.match(shell, {cacheName:'calendar-planner-v1'});
+    if (cached) return cached;
+    throw error;
+  }
+}
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
-  );
-  self.skipWaiting();
+  event.waitUntil(networkFirst(shell).then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
-  );
-  self.clients.claim();
-});
-
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-
-  event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        if (response) return response;
-        return fetch(event.request)
-          .then(response => {
-            if (!response || response.status !== 200 || response.type !== 'basic') {
-              return response;
-            }
-            const responseToCache = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => {
-                cache.put(event.request, responseToCache);
-              });
-            return response;
-          })
-          .catch(() => {
-            return caches.match('/calendar-planner/index.html');
-          });
-      })
-  );
+  const req = event.request;
+  if (req.method !== 'GET' || req.mode !== 'navigate') return;
+  const url = new URL(req.url);
+  url.search = '';
+  if (url.href === shell || url.href === self.registration.scope) event.respondWith(networkFirst(req));
 });
