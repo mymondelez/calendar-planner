@@ -722,6 +722,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
         };
         const splitColors={red:'var(--red)',yellow:'var(--yellow)',green:'var(--green)',mint:'var(--mint)',blue:'var(--blue)','yellow-faded':'#334000'};
         const validBaseColor=c=>typeof c==='string'&&Object.hasOwn(splitColors,c);
+        const manualBaseColor=c=>validBaseColor(c)&&c!=='yellow-faded';
         const baseColorName=c=>c==='yellow-faded'?'Giallo attenuato':colors[c];
         let db, currentUser, dayEvents = {};
         let currentDate = new Date(); currentDate.setDate(1);
@@ -1267,7 +1268,7 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                 }
 
                 const color = userEv?.color;
-                const baseColor = color==='white'&&validBaseColor(userEv?.baseColor)?userEv.baseColor:null;
+                const baseColor = color==='white'&&manualBaseColor(userEv?.baseColor)?userEv.baseColor:null;
                 const iconColor = baseColor || color;
                 const label = dayLabel(userEv, hName);
                 if (color && Object.hasOwn(colors, color) && color !== 'none') {
@@ -1414,13 +1415,6 @@ function addSea(button,column){
         let editedLabel = false;
         noteInput.oninput = () => { editedLabel = true; updateCount(); };
 
-        function automaticBaseColor(date,holiday){
-            if(holiday)return 'yellow';
-            const weekday=date?.getDay();
-            if([0,1,5,6].includes(weekday))return date.getFullYear()>=2028?'yellow':'yellow-faded';
-            if(weekday===4)return 'yellow-faded';
-            return null;
-        }
         function updateColorUI() {
             byId('colorName').textContent = selectedColor==='white'&&selectedBaseColor
                 ? baseColorName(selectedBaseColor)+' + Bianco' : colors[selectedColor];
@@ -1462,7 +1456,7 @@ function addSea(button,column){
                 );
                 if(value==='white'){
                     if(selectedColor!=='white'){
-                        selectedBaseColor=validBaseColor(selectedColor)?selectedColor:automaticBaseColor(selectedDate,originalHoliday);
+                        selectedBaseColor=manualBaseColor(selectedColor)?selectedColor:null;
                         whiteFallback=previous;
                         // Give the new white annotation a clean field; preserve the old text only if no replacement is entered.
                         if(!editedLabel)noteInput.value='';
@@ -1495,7 +1489,7 @@ function addSea(button,column){
             noteInput.value = dayLabel(ev, hName);
             detailsInput.value = ev.details || '';
             selectedColor = ev.color && Object.hasOwn(colors, ev.color) ? ev.color : 'none';
-            selectedBaseColor=selectedColor==='white'&&validBaseColor(ev.baseColor)?ev.baseColor:null;
+            selectedBaseColor=selectedColor==='white'&&manualBaseColor(ev.baseColor)?ev.baseColor:null;
             whiteFallback=selectedColor==='white'?noteInput.value.trim():'';
             noteInput.placeholder='Es. Viaggio';
             updateColorUI();
@@ -1512,7 +1506,7 @@ function addSea(button,column){
                 color: clear || selectedColor === 'none' ? null : selectedColor,
                 note: clear ? null : (noteInput.value.trim() || (selectedColor==='white'?whiteFallback:'') || null)
             };
-            if(!clear && selectedColor==='white' && validBaseColor(selectedBaseColor))entry.baseColor=selectedBaseColor;
+            if(!clear && selectedColor==='white' && manualBaseColor(selectedBaseColor))entry.baseColor=selectedBaseColor;
             if (!clear && detailsInput.value.trim()) entry.details = detailsInput.value;
             if (commitDates({[date]: entry})) {
                 closeModal();
