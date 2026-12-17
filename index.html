@@ -436,9 +436,14 @@ body:has(dialog[open]) .color-opt .ember *,body:has(dialog[open]) .color-opt .co
 #dayPanel .panelHead>span,#dayPanel #detail{font-size:13px;font-weight:500;line-height:1.25;color:#b7b7bf;text-align:right;max-width:54%;margin:0;overflow-wrap:anywhere}
 #dayPanel .panelHead>span{white-space:nowrap}
 #dayPanel .city #place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plusTotalCard{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:109px;color:var(--mint);background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;padding:12px 16px}
-#totalUnit{display:block;color:#e1e1e7;font-size:15px;line-height:1.3;font-weight:600}
-#plusTotal{font-size:clamp(38px,12vw,56px);letter-spacing:-1.6px;line-height:1;font-variant-numeric:tabular-nums}
+.annualTotals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch}
+.plusTotalCard{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0;min-height:109px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;padding:9px 12px;color:var(--mint)}
+.plusTotalCard.sickTotalCard{color:var(--yellow)}
+.totalHeading{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.2;font-weight:700;color:#fff;white-space:nowrap}
+.totalHeading svg{width:20px;height:20px;flex:none}
+.totalUnit{display:block;color:#c3c4cd;font-size:12px;line-height:1.25;font-weight:500;white-space:nowrap}
+.totalValue{font-size:clamp(29px,8.5vw,39px);letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+@media(max-width:365px){.plusTotalCard{padding-inline:9px}.totalHeading{font-size:13px}}
 #monthPeople{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;justify-content:flex-start}
 .monthlyPerson{display:flex;flex:0 1 auto;width:max-content;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;color:#fff;text-align:left;font-size:15px;line-height:1.25}
 .monthlyPerson .when{flex:none;min-width:47px;padding-right:8px;border-right:1px solid #44444a;font:inherit;font-weight:600;font-variant-numeric:tabular-nums;color:#cacacf;white-space:nowrap}
@@ -547,10 +552,20 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
   <div id="monthPeople"></div>
  </section>
 <section id="recap" class="panelSection" aria-labelledby="plusTitle" hidden>
-  <div class="panelHead"><h2 id="plusTitle"><svg viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10.5 12 2l10 8.5M5 8v7m14-7v7"/><rect x="7.5" y="12" width="9" height="7" rx="1"/><path d="M5 21h14"/></svg> SMART+</h2></div>
-  <div class="plusTotalCard"><span id="totalUnit">Giorni inseriti</span><strong id="plusTotal" aria-live="polite">0</strong>
+  <div class="panelHead"><h2 id="plusTitle">Riepilogo</h2><span id="totalsYear"></span></div>
+  <div class="annualTotals">
+    <div class="plusTotalCard">
+      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="var(--green)"/><rect x="16" y="5" width="3" height="7" rx=".7" fill="#15283a"/><path fill="#fffbed" d="M5 12.5L12 6.5l7 6v7H5z"/><path fill="#15283a" d="M10 19.5v-6h4v6z"/><path d="M3.5 13 12 6l8.5 7" stroke="#15283a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>SMART+</div>
+      <strong id="plusTotal" class="totalValue" aria-live="polite">0</strong>
+      <span class="totalUnit" id="totalUnit">Giorni inseriti</span>
+    </div>
+    <div class="plusTotalCard sickTotalCard">
+      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="var(--yellow)"/><path d="M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z" fill="#182000"/></svg>MUTUA</div>
+      <strong id="sickTotal" class="totalValue" aria-live="polite">0</strong>
+      <span class="totalUnit" id="sickUnit">Giorni inseriti</span>
+    </div>
   </div>
- </section>
+</section>
 </div>
 </div>
 <dialog id="bList" aria-labelledby="bTitle">
@@ -1106,11 +1121,16 @@ dayPanel.addEventListener('wheel',event=>{
 },{passive:false});
 
 function drawRecap(year,month,title,holidays,today,monthChanged){
-    // Count only the dedicated SMART+ color within the displayed calendar year.
+    // Count each saved date once in the displayed year, including MUTUA on nonworking days.
     const prefixYear=String(year)+'-';
-    const total=Object.entries(dayEvents).filter(([date,ev])=>date.startsWith(prefixYear)&&ev?.color==='mint').length;
+    const annualEntries=Object.entries(dayEvents).filter(([date])=>date.startsWith(prefixYear));
+    const total=annualEntries.filter(([,ev])=>ev?.color==='mint').length;
+    const sick=annualEntries.filter(([,ev])=>typeof ev?.note==='string' && /\bMUTUA\b/i.test(ev.note)).length;
     byId('plusTotal').textContent=String(total);
-    byId('totalUnit').textContent=(total===1?'Giorno inserito':'Giorni inseriti')+' nel '+year;
+    byId('sickTotal').textContent=String(sick);
+    byId('totalsYear').textContent=String(year);
+    byId('totalUnit').textContent=total===1?'Giorno inserito':'Giorni inseriti';
+    byId('sickUnit').textContent=sick===1?'Giorno inserito':'Giorni inseriti';
     byId('peopleMonth').textContent=title+' '+year;
     const list=byId('monthPeople'), prefix=bPad(month+1)+'-';
     const rows=[];
