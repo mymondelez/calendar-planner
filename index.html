@@ -313,6 +313,42 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 @media(max-width:365px){.day.is-today .day-number:before{top:3px}}
 @media(max-width:350px){.header h1{font-size:clamp(18px,6.35vw,22px)}}
 #soundToggle{margin-top:10px}
+/* Annual birthdays remain visible with animations off. */
+.cakeArt{display:block;width:24px;height:25px;flex:none}
+.day>.cakeArt{position:absolute;top:3%;right:4%;width:30%;height:auto;max-width:19px;z-index:2;pointer-events:none}
+.day.has-bday.has-details::after{top:calc(50% - 3px);right:4%;width:17%;height:7px;z-index:2}
+@media(max-width:365px){.day>.cakeArt{width:28%;top:2%}.day.has-bday.has-details::after{width:14%;right:3%}}
+.wick{transform-origin:10px 6px;animation:candle 1.4s ease-in-out infinite}
+@keyframes candle{0%,100%{transform:rotate(-9deg) scaleY(.88)}42%{transform:rotate(11deg) scaleY(1.05)}67%{transform:rotate(-5deg) scaleY(.97)}}
+.stop .wick,body:has(dialog[open]) .day .wick{animation:none}
+#bList,#bEdit{max-width:480px;background:#1c1c1e}
+#bEdit{bottom:var(--keyboard,0px);max-height:min(calc(100dvh - env(safe-area-inset-top) - 8px),var(--visible-height,95vh))}
+#bList{max-height:min(85dvh,730px);padding-top:0}
+#bTop{position:sticky;top:0;background:#1c1c1e;padding:12px 0 10px;z-index:1}
+#bList .sheet-top h2,#bEdit h2{display:flex;align-items:center;gap:9px}
+.bToolbar{display:flex;gap:10px}
+.bToolbar button,.bRow{display:flex;align-items:center;min-height:45px;padding:8px 12px;font-size:15px;gap:9px;background:#2c2c2e;border:0;text-align:left;width:100%}
+.bToolbar button{justify-content:center;flex:1}
+.bToolbar button:first-child{background:#086be1}
+.bRow{font-weight:600;overflow-wrap:anywhere}
+.bRow::after{content:"";flex:none;width:7px;height:7px;margin:0 3px 0 auto;transform:rotate(45deg);border:solid #a3a3ae;border-width:2px 2px 0 0}
+#bDay{margin:0 0 14px}
+#bDay .bRow{color:#fff;font-size:16px}
+.bGroup{border-radius:13px;overflow:hidden}
+.bGroup .bRow{border-radius:0}
+.bGroup .bRow+.bRow{border-top:1px solid #44444a}
+.bGroup .bRow.bAdd{color:#91caff;font-size:15px}
+.bRow.bAdd::after{content:"+";height:auto;width:auto;border:0;color:#91caff;transform:none;font-size:21px}
+.bRow .bNum{color:#9bcfff;width:28px;flex:none;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.bMonth{margin:15px 3px 7px;text-transform:uppercase;font-size:12px;color:#c0c0cb;letter-spacing:1px}
+.bHelp,#bStatus,#bError{font-size:14px;color:#c4c4cd;line-height:1.35;margin:12px 0}
+#bStatus:empty,#bError:empty{display:none}
+#bError{color:#ffb5a8}
+#bStatus{color:#aedaff}
+.bFields{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.bFields select{appearance:auto;min-width:0;margin:6px 0 0;display:block}
+.bFields label{font-size:14px;font-weight:600;color:#ddd;min-width:0}
+#bEdit [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -343,10 +379,62 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 <p id="weatherWarning" role="status"></p>
 </section>
 </div>
+<dialog id="bList" aria-labelledby="bTitle">
+  <div id="bTop">
+    <div class="sheet-top"><h2 id="bTitle"><svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
+ <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
+ <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
+ <g stroke="#28182d" stroke-width="1.4" stroke-linejoin="round">
+ <rect x="2.1" y="9.5" width="15.8" height="9.8" rx="2" fill="#ff6793"/>
+ <path stroke="#fff3d4" d="M2.8 16h14.4"/>
+ <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
+ <path stroke-linecap="round" d="M1 19.5h18"/>
+ </g>
+</svg> Compleanni</h2><button class="close-btn" id="bClose" aria-label="Chiudi compleanni">×</button></div>
+    <div class="bToolbar"><button id="bNew">＋ Aggiungi</button><button id="bImport">Importa file</button></div>
+    <input id="bFile" type="file" accept=".json,application/json" hidden>
+    <p id="bStatus" role="status"></p>
+  </div>
+  <div id="bPeople"></div>
+  <p class="bHelp">I compleanni si ripetono ogni anno. Restano su questo dispositivo e sono inclusi in Esporta backup.</p>
+</dialog>
+<dialog id="bEdit" aria-labelledby="bEditTitle">
+ <form id="bForm">
+  <div class="sheet-top"><h2 id="bEditTitle"><svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
+ <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
+ <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
+ <g stroke="#28182d" stroke-width="1.4" stroke-linejoin="round">
+ <rect x="2.1" y="9.5" width="15.8" height="9.8" rx="2" fill="#ff6793"/>
+ <path stroke="#fff3d4" d="M2.8 16h14.4"/>
+ <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
+ <path stroke-linecap="round" d="M1 19.5h18"/>
+ </g>
+</svg> <span id="bAction"></span></h2><button type="button" class="close-btn" id="bCancel" aria-label="Annulla">×</button></div>
+  <label for="bName" class="label-row">Nome</label>
+  <input id="bName" class="note-input" type="text" autocomplete="off" placeholder="Nome della persona" required maxlength="100">
+  <div class="bFields">
+    <label>Giorno<select id="bNumber" class="note-input"></select></label>
+    <label>Mese<select id="bMonth" class="note-input"></select></label>
+  </div>
+  <p id="bRepeat" class="bHelp">Si ripete ogni anno. Colore e note restano invariati.</p>
+  <p id="bError" role="alert"></p>
+  <div class="modal-actions"><button type="button" class="btn-del" id="bDelete">Elimina</button><button class="btn-save" type="submit">Salva compleanno</button></div>
+ </form>
+</dialog>
 <dialog id="opts" aria-labelledby="optsTitle">
 <div class="sheet-top"><h2 id="optsTitle">Opzioni</h2><button class="close-btn" aria-label="Chiudi opzioni" id="closeOpt">×</button></div>
 <div class="commands">
-<button id="backupBtn"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Esporta backup<small>Salva una copia delle date e delle note</small></span></button>
+<button id="bManage"><svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
+ <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
+ <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
+ <g stroke="#28182d" stroke-width="1.4" stroke-linejoin="round">
+ <rect x="2.1" y="9.5" width="15.8" height="9.8" rx="2" fill="#ff6793"/>
+ <path stroke="#fff3d4" d="M2.8 16h14.4"/>
+ <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
+ <path stroke-linecap="round" d="M1 19.5h18"/>
+ </g>
+</svg><span>Compleanni<small id="bSummary"></small></span></button>
+<button id="backupBtn"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Esporta backup<small>Salva date, note e compleanni</small></span></button>
 <button id="restoreBtn"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4"/></svg><span>Ripristina<small>Recupera i dati da un backup</small></span></button>
 <button id="retrySync"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6m-6 5a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></svg><span>Sincronizza date in sospeso<small id="pending">Verifica in corso</small></span></button>
 </div>
@@ -379,6 +467,7 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
             <h2 id="modalDate">Data</h2>
             <button type="button" class="close-btn" aria-label="Chiudi" onclick="closeModal()">×</button>
         </div>
+        <div class="bGroup" id="bDay"></div>
         <div class="label-row">Colore <span id="colorName" aria-live="polite"></span></div>
         <div id="palette" class="color-picker" role="group" aria-label="Colore della giornata"></div>
         <label class="label-row" for="noteInput">Testo sul calendario <span id="noteCount"></span></label>
@@ -536,6 +625,189 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
             return holiday || '';
         }
 
+// Birthdays are local annual reminders. Never write names into the synced event map.
+const birthdayKey = 'days_birthdays_v1';
+const cakeArt = `<svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
+ <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
+ <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
+ <g stroke="#28182d" stroke-width="1.4" stroke-linejoin="round">
+ <rect x="2.1" y="9.5" width="15.8" height="9.8" rx="2" fill="#ff6793"/>
+ <path stroke="#fff3d4" d="M2.8 16h14.4"/>
+ <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
+ <path stroke-linecap="round" d="M1 19.5h18"/>
+ </g>
+</svg>`;
+const bMonths = Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('it-IT',{month:'long'}));
+const bPad = v=>String(v).padStart(2,'0');
+const bID = b=>b.date+'|'+b.name.toLocaleLowerCase('it-IT').normalize('NFC');
+const bCount = n=> n+(n===1?' compleanno':' compleanni');
+function checkBirthdays(rows) {
+    if (!Array.isArray(rows)) throw Error('Compleanni');
+    const seen=new Set();
+    return rows.map(({date,name})=>{
+        if(typeof date!=='string'||!/^\d\d-\d\d$/.test(date)||
+           new Date('2000-'+date+'T12:00Z').toISOString().slice(5,10)!==date||
+           typeof name!=='string'||!name.trim()||name.length>100||/[\x00-\x1F]/.test(name)) throw Error('Compleanno non valido');
+        const b={date,name:name.trim()}, id=bID(b);
+        if(seen.has(id)) throw Error('Duplicato');
+        seen.add(id);
+        return b;
+    }).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'it'));
+}
+function readBirthdays(){return checkBirthdays(JSON.parse(localStorage.getItem(birthdayKey)??'[]'))}
+let birthdays=[], bAvailable=true;
+try {birthdays=readBirthdays()} catch {bAvailable=false}
+const bList=byId('bList'), bEdit=byId('bEdit'), bStatus=byId('bStatus');
+const bName=byId('bName'), bNumber=byId('bNumber'), bMonth=byId('bMonth');
+let bOriginal=null;
+function updateBirthdayCount(){
+    byId('bSummary').textContent=!bAvailable?'Archivio non leggibile':birthdays.length?bCount(birthdays.length)+' · Ogni anno':'Aggiungi o importa le ricorrenze';
+}
+function bIcon(){
+    const holder=document.createElement('span');
+    holder.innerHTML=cakeArt;
+    return holder.firstElementChild;
+}
+function bRow(person,date,list){
+    const row=document.createElement('button');
+    row.type='button';
+    row.className='bRow'+(person?'':' bAdd');
+    if(list){
+        const day=document.createElement('span');
+        day.className='bNum';
+        day.textContent=String(+date.slice(-2));
+        row.append(day);
+    }else row.append(bIcon());
+    const name=document.createElement('span');
+    name.textContent=person?person.name:'Aggiungi compleanno';
+    row.append(name);
+    row.setAttribute('aria-label',person?'Modifica compleanno di '+person.name+', '+Number(date.slice(-2))+' '+bMonths[+date.slice(0,2)-1]:'Aggiungi compleanno');
+    row.onclick=()=>openBirthdayEditor(person,date);
+    return row;
+}
+function drawBirthdayDay(date){
+    const area=byId('bDay');
+    area.textContent='';
+    if(!bAvailable){area.textContent='Compleanni non disponibili';return}
+    const people=birthdays.filter(b=>b.date===date);
+    for(const person of people)area.append(bRow(person,date,false));
+    area.append(bRow(null,date,false));
+}
+function drawBirthdayList(){
+    const root=byId('bPeople');
+    root.textContent='';
+    if(!bAvailable){root.textContent='Archivio non leggibile. Nessun dato modificato.';return}
+    if(!birthdays.length)root.textContent='Non hai ancora inserito compleanni.';
+    let current,group;
+    for(const b of birthdays){
+        const month=Number(b.date.slice(0,2));
+        if(month!==current){
+            current=month;
+            const h=document.createElement('h3');
+            h.className='bMonth'; h.textContent=bMonths[month-1];
+            group=document.createElement('div');group.className='bGroup';
+            root.append(h,group);
+        }
+        group.append(bRow(b,b.date,true));
+    }
+}
+function persistBirthdays(next){
+    try{
+        const clean=checkBirthdays(next);
+        if(!bAvailable||JSON.stringify(readBirthdays())!==JSON.stringify(birthdays)) {
+            alert('Archivio compleanni modificato o non leggibile. Riapri Days prima di riprovare.');
+            return false;
+        }
+        localStorage.setItem(birthdayKey,JSON.stringify(clean));
+        birthdays=clean;
+    } catch {alert('Impossibile salvare i compleanni. Controlla lo spazio disponibile.');return false}
+    updateBirthdayCount();
+    if(bList.open)drawBirthdayList();
+    if(modal.open)drawBirthdayDay(getDateString(selectedDate).slice(5));
+    renderCalendar(true);
+    return true;
+}
+function newBirthdays(rows=[]){
+    const ids=new Set(birthdays.map(bID));
+    return rows.filter(b=>!ids.has(bID(b)));
+}
+function bOptions(el,labels){
+    el.textContent='';
+    labels.forEach((label,i)=>{
+        const opt=document.createElement('option');
+        opt.value=bPad(i+1);opt.textContent=label;
+        el.append(opt);
+    });
+}
+function bDays(day){
+    const max=new Date(2000,Number(bMonth.value),0).getDate();
+    bOptions(bNumber,Array.from({length:max},(_,i)=>i+1));
+    bNumber.value=bPad(Math.min(+day,max));
+    byId('bRepeat').textContent=bMonth.value==='02'&&bNumber.value==='29'?'Compare il 29 febbraio negli anni bisestili.':'Si ripete ogni anno. Colore e note restano invariati.';
+}
+function openBirthdayEditor(person,date){
+    bOriginal=person;
+    byId('bAction').textContent=person?'Modifica compleanno':'Nuovo compleanno';
+    byId('bDelete').hidden=!person;
+    byId('bError').textContent='';
+    bName.value=person?.name||'';
+    bMonth.value=date.slice(0,2);
+    bDays(date.slice(-2));
+    bEdit.showModal(); bEdit.scrollTop=0; fitBirthdayEditor();
+    if(!person)bName.focus();
+}
+function fitBirthdayEditor(){
+    const v=window.visualViewport;
+    if(!v||!bEdit.open||v.scale!==1)return;
+    bEdit.style.setProperty('--keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');
+    bEdit.style.setProperty('--visible-height',Math.max(0,v.height-8)+'px');
+}
+window.visualViewport?.addEventListener('resize',fitBirthdayEditor);
+window.visualViewport?.addEventListener('scroll',fitBirthdayEditor);
+bOptions(bMonth,bMonths);
+bMonth.onchange=()=>bDays(bNumber.value);
+bNumber.onchange=()=>bDays(bNumber.value);
+byId('bCancel').onclick=()=>bEdit.close();
+byId('bClose').onclick=()=>bList.close();
+byId('bManage').onclick=()=>{
+    bStatus.textContent='';
+    drawBirthdayList(); bList.showModal(); bList.scrollTop=0;
+};
+byId('bNew').onclick=()=>openBirthdayEditor(null,getDateString(new Date()).slice(5));
+byId('bForm').onsubmit=e=>{
+    e.preventDefault();
+    const b={name:bName.value.trim(),date:bMonth.value+'-'+bNumber.value};
+    const rest=birthdays.filter(x=>x!==bOriginal);
+    if(!b.name){byId('bError').textContent='Inserisci un nome.';bName.focus();return}
+    if(rest.some(x=>bID(x)===bID(b))){byId('bError').textContent='Questo compleanno è già presente.';return}
+    if(persistBirthdays([...rest,b])){
+        bEdit.close();
+        bStatus.textContent=b.name+' · '+Number(bNumber.value)+' '+bMonths[+bMonth.value-1]+' · Salvato';
+    }
+};
+byId('bDelete').onclick=()=>{
+    if(!bOriginal||!confirm('Eliminare il compleanno di '+bOriginal.name+' per tutti gli anni?'))return;
+    if(persistBirthdays(birthdays.filter(b=>b!==bOriginal))){
+        bEdit.close(); bStatus.textContent='Compleanno eliminato.';
+    }
+};
+const bFile=byId('bFile');
+byId('bImport').onclick=()=>bFile.click();
+bFile.onchange=async()=>{
+    const file=bFile.files[0];if(!file)return;
+    bFile.value='';
+    let list;
+    try{
+        list=validateBackup(await file.text()).birthdays;
+        if(!list?.length)throw Error('Vuoto');
+    }catch{bStatus.textContent='File non valido o senza compleanni. Nessuna modifica.';return}
+    const add=newBirthdays(list);
+    if(!add.length){bStatus.textContent='Tutti i compleanni sono già presenti.';return}
+    if(!confirm('Aggiungere '+bCount(add.length)+' su questo dispositivo? Le date, i colori e le note non cambiano.'))return;
+    if(persistBirthdays([...birthdays,...add]))bStatus.textContent='Importazione completata · '+bCount(add.length);
+};
+updateBirthdayCount();
+
         let renderTimer;
         function renderCalendar(immediate = false) {
             const container = document.getElementById('daysContainer');
@@ -599,9 +871,14 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
                     if(color==='blue' && !dayEl.disabled) addSea(dayEl,i%7);
                     if(color==='red' && !dayEl.disabled) addFlame(dayEl,i);
                     if(color==='green' && !dayEl.disabled) addCottage(dayEl,i);
+                    const people = birthdays.filter(b=>b.date===dStr.slice(5));
+                    if (people.length && !dayEl.disabled) {
+                        dayEl.classList.add('has-bday');
+                        dayEl.append(bIcon());
+                    }
                     dayEl.append(number, text);
                     dayEl.setAttribute('aria-label', [iterDate.toLocaleDateString('it-IT', {dateStyle:'long'}),
-                        label, colors[color]?.[0], userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
+                        label, colors[color]?.[0], people.length && 'Compleanno di '+people.map(b=>b.name).join(' e '), userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
                     if (iterDate.getMonth() === m) dayEl.onclick = () => { playBip(); openModal(iterDate, hName); };
                     container.appendChild(dayEl);
                     cursor.setDate(cursor.getDate() + 1);
@@ -751,6 +1028,7 @@ function addSea(button,column){
             selectedColor = ev.color && Object.hasOwn(colors, ev.color) ? ev.color : 'none';
             updateColorUI();
             updateCount();
+            drawBirthdayDay(getDateString(date).slice(5));
             modal.showModal();
             fitEditor();
             modal.scrollTop = 0;
@@ -801,6 +1079,7 @@ function addSea(button,column){
         let downloadOnly = false;
 
         function makeBackup() {
+            if (!bAvailable || JSON.stringify(readBirthdays()) !== JSON.stringify(birthdays)) throw Error('Archivio compleanni non aggiornato');
             const local = JSON.parse(localStorage.getItem('planner_data') || '{}');
             const events = { ...local, ...dayEvents };
             const localConflicts = {};
@@ -815,7 +1094,8 @@ function addSea(button,column){
                 if (hasEntry(event) || hasEntry(saved)) dateCount++;
             }
             return {
-                format: 'calendar-planner', version: 2, exportedAt: new Date().toISOString(),
+                format: 'calendar-planner', version: birthdays.length ? 3 : 2,
+                ...(birthdays.length ? {birthdays:readBirthdays()} : {}), exportedAt: new Date().toISOString(),
                 cloudState: backupCloudState, dateCount, events, localConflicts
             };
         }
@@ -840,7 +1120,7 @@ function addSea(button,column){
                 backupStatus.textContent = 'Impossibile leggere i dati locali. Non cancellare i dati dell’app.';
                 return;
             }
-            if (!backup.dateCount) {
+            if (!backup.dateCount && !backup.birthdays?.length) {
                 backupStatus.textContent = waiting ? 'Caricamento in corso. Riprova tra poco.'
                     : 'Nessuna data da esportare. Apri il calendario in cui vedi i tuoi appuntamenti.';
                 return;
@@ -853,7 +1133,7 @@ function addSea(button,column){
             const stamp = backup.exportedAt.slice(0, 19).replace(/:/g, '-');
             const name = 'Calendar-Planner-' + stamp + (partial ? '-parziale' : '') + '.json';
             const summary = (partial ? 'Copia parziale · ' : '') + backup.dateCount
-                + (backup.dateCount === 1 ? ' data' : ' date') + ' · Tutti gli anni';
+                + (backup.dateCount === 1 ? ' data' : ' date') + ' · Tutti gli anni' + (backup.birthdays?.length ? ' · '+bCount(backup.birthdays.length) : '');
             backupBtn.disabled = true;
             try {
                 const file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' });
@@ -888,7 +1168,7 @@ function addSea(button,column){
         function validateBackup(raw) {
             const backup = JSON.parse(raw);
             const isMap = v => v && typeof v === 'object' && !Array.isArray(v);
-            if (backup?.format !== 'calendar-planner' || ![1, 2].includes(backup.version) ||
+            if (backup?.format !== 'calendar-planner' || ![1, 2, 3].includes(backup.version) ||
                 !isMap(backup.events) || !isMap(backup.localConflicts)) throw Error('Formato');
             for (const map of [backup.events, backup.localConflicts]) {
                 for (const [key, ev] of Object.entries(map)) {
@@ -902,7 +1182,9 @@ function addSea(button,column){
                 }
             }
             const total = Object.keys(backup.events).filter(k => hasEntry(backup.events[k]) || hasEntry(backup.localConflicts[k])).length;
-            if (!total || total !== backup.dateCount) throw Error('Conteggio');
+            if(backup.version===3) backup.birthdays=checkBirthdays(backup.birthdays);
+            else delete backup.birthdays;
+            if ((!total && !backup.birthdays?.length) || total !== backup.dateCount) throw Error('Conteggio');
             return backup;
         }
 
@@ -937,7 +1219,13 @@ function addSea(button,column){
                     ? 'Salvataggio sul dispositivo e su Firebase.' : 'Solo sul dispositivo. Dati online non verificati.') +
                     ' Le altre date restano invariate.'
                 : 'Nessuna modifica da applicare.';
-            byId('applyRestore').disabled = !count;
+            const extra=newBirthdays(restoreSource.birthdays);
+            if(restoreSource.birthdays?.length){
+                byId('restoreSummary').textContent=(restoreSource.dateCount ? byId('restoreSummary').textContent+'\n' : '')+
+                    'Compleanni da aggiungere sul dispositivo: '+extra.length+' su '+restoreSource.birthdays.length+'.';
+                if(extra.length && !count)byId('restoreEffect').textContent='Solo i nuovi compleanni. Date, note e colori restano invariati.';
+            }
+            byId('applyRestore').disabled = !count && !extra.length;
             return plan.changes;
         }
 
@@ -963,12 +1251,17 @@ function addSea(button,column){
         byId('applyRestore').onclick = () => {
             const changes = previewRestore();
             const count = Object.keys(changes).length;
-            if (!count) return;
+            const extra=newBirthdays(restoreSource.birthdays);
+            if (!count && !extra.length) return;
             if (replaceExisting.checked && !confirm('Sostituire le date in conflitto con quelle del backup?')) return;
-            if (commitDates(changes)) {
-                restoreDialog.close();
-                backupStatus.textContent = 'Ripristino sul dispositivo completato. Date salvate: ' + count + '.';
+            if (extra.length && !persistBirthdays([...birthdays,...extra]))return;
+            if (count && !commitDates(changes)){
+                previewRestore();
+                if(extra.length)byId('restoreSummary').textContent+='\nCompleanni salvati. Riprova per le date.';
+                return;
             }
+            restoreDialog.close();
+            backupStatus.textContent='Ripristino sul dispositivo completato. Date salvate: '+count+'.'+(extra.length?' Compleanni aggiunti: '+extra.length+'.':'');
         };
 
         // Conserva in locale gli aggiornamenti non ancora confermati dal server.
