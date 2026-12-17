@@ -285,14 +285,14 @@ html:not(.stop) .day.blue{
 }
 .cottage .smoke + .smoke{animation-delay:calc(var(--phase) - .9s)}
 @keyframes chimney{
- 0%{opacity:0;transform:translate(12.5px,7px) scale(.27)}
- 12%{opacity:1;transform:translate(12.5px,5.9px) scale(.53)}
- 25%{opacity:1;transform:translate(12px,4.7px) scale(.69)}
- 40%{opacity:1;transform:translate(10.8px,3.55px) scale(.82)}
- 56%{opacity:1;transform:translate(9px,2.7px) scale(.95)}
- 72%{opacity:1;transform:translate(6.7px,2.4px) scale(1.05)}
- 86%{opacity:.64;transform:translate(4.85px,2.25px) scale(1.13)}
- 100%{opacity:0;transform:translate(3.55px,2.2px) scale(1.18)}
+ 0%{opacity:0;transform:translate(12.5px,7px) scale(.45)}
+ 12%{opacity:1;transform:translate(12.3px,5.8px) scale(.78)}
+ 25%{opacity:1;transform:translate(11.6px,4.6px) scale(.93)}
+ 40%{opacity:1;transform:translate(10px,3.5px) scale(1.06)}
+ 56%{opacity:1;transform:translate(8px,2.9px) scale(1.12)}
+ 72%{opacity:.95;transform:translate(5.9px,2.8px) scale(1.18)}
+ 86%{opacity:.8;transform:translate(4.3px,2.7px) scale(1.21)}
+ 100%{opacity:0;transform:translate(3.5px,2.7px) scale(1.25)}
 }
 .stop .ember,.stop .cottage{display:none}
 body:has(dialog[open]) .cottage .smoke{animation-play-state:paused}
@@ -307,6 +307,29 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 .day>.cakeArt{position:absolute;top:3%;right:4%;width:30%;height:auto;max-width:19px;z-index:2;pointer-events:none}
 .day.has-bday.has-details::after{top:calc(50% - 3px);right:4%;width:17%;height:7px;z-index:2}
 @media(max-width:365px){.day>.cakeArt{width:28%;top:2%}.day.has-bday.has-details::after{width:14%;right:3%}}
+/* A small, continuous sway inside the original birthday icon; only the date cell animates. */
+.day>.cakeArt{overflow:visible}
+html:not(.stop) .day>.cakeArt .cakeMotion{
+ transform-box:view-box;transform-origin:50% 68%;
+ animation:cakeSway 2.6s ease-in-out infinite;
+}
+html:not(.stop) .day>.cakeArt .wick{
+ transform-box:fill-box;transform-origin:50% 90%;
+ animation:candleFlicker 1.35s ease-in-out infinite;
+}
+@keyframes cakeSway{
+ 0%,100%{transform:translateY(0) rotate(-5deg)}
+ 25%{transform:translateY(-.9px) rotate(0deg)}
+ 50%{transform:translateY(0) rotate(5deg)}
+ 75%{transform:translateY(-.9px) rotate(0deg)}
+}
+@keyframes candleFlicker{
+ 0%,100%{transform:scale(.88,1) rotate(-9deg)}
+ 35%{transform:scale(1.12,.84) rotate(7deg)}
+ 70%{transform:scale(.84,1.04) rotate(-4deg)}
+}
+body:has(dialog[open]) .day>.cakeArt .cakeMotion,
+body:has(dialog[open]) .day>.cakeArt .wick{animation-play-state:paused}
 /* Pulse the whole tile and its cake in phase, independent of the day's fill. */
 html:not(.stop) .day.birthday-now{
  --pulse-high:1;--pulse-low:.52;
@@ -827,13 +850,15 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 // Birthdays are local annual reminders. Never write names into the synced event map.
 const birthdayKey = 'days_birthdays_v1';
 const cakeArt = `<svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
+ <g class="cakeMotion">
  <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
- <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
+ <path class="wick" fill="#fff15f" stroke="#63242f" stroke-width=".95" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
  <g stroke="#28182d" stroke-width="1.4" stroke-linejoin="round">
  <rect x="2.1" y="9.5" width="15.8" height="9.8" rx="2" fill="#ff6793"/>
  <path stroke="#fff3d4" d="M2.8 16h14.4"/>
  <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
  <path stroke-linecap="round" d="M1 19.5h18"/>
+ </g>
  </g>
 </svg>`;
 const bMonths = Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('it-IT',{month:'long'}));
@@ -1240,9 +1265,9 @@ function addCottage(button,index){
  house.setAttribute('aria-hidden','true');
  house.style.setProperty('--phase',-(index*.43%1.8)+'s');
  house.innerHTML=`<svg viewBox="0 0 16 21" focusable="false">
-  <g fill="#fff" stroke="#146534" stroke-opacity=".35" stroke-width=".35">
-   <path class="smoke" d="M-1.6 1.4a1.15 1.15 0 0 1-.08-2.3A1.55 1.55 0 0 1 1.2-.86a1.15 1.15 0 1 1 .31 2.26Z"/>
-   <path class="smoke" d="M-1.45 1.4a1.16 1.16 0 1 1 .08-2.3A1.48 1.48 0 0 1 1.4-.7a1.06 1.06 0 0 1 .16 2.1Z"/>
+  <g fill="#fff" stroke="#16462c" stroke-opacity=".8" stroke-width=".48" stroke-linejoin="round">
+   <path class="smoke" d="M-1.85 1.6a1.25 1.25 0 0 1-.55-2.37A1.6 1.6 0 0 1 .1-1.9a1.45 1.45 0 0 1 2.05 1.05 1.25 1.25 0 0 1-.3 2.45Z"/>
+   <path class="smoke" d="M-1.85 1.6a1.25 1.25 0 0 1-.55-2.37A1.6 1.6 0 0 1 .1-1.9a1.45 1.45 0 0 1 2.05 1.05 1.25 1.25 0 0 1-.3 2.45Z"/>
   </g>
   <rect x="11.1" y="6.8" width="2.8" height="6" rx=".45" fill="#15283a"/>
   <path fill="#fffbed" d="M2.1 12.7L8 7.6l5.9 5.1v6.2q0 1.1-1.1 1.1H3.2q-1.1 0-1.1-1.1Z"/>
