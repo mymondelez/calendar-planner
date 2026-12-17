@@ -248,7 +248,7 @@ button:active{filter:brightness(.77)}
 #stamp:empty{display:none}
 
 
-#motion,#soundToggle{width:100%;font-size:16px;padding:12px 8px;margin-top:16px;background:#282c32;color:#b8dfff}
+#motion,#soundToggle,#musicToggle{width:100%;font-size:16px;padding:12px 8px;margin-top:16px;background:#282c32;color:#b8dfff}
 html:not(.stop) .day.blue{
     background:linear-gradient(170deg,#7ce7ff 0%,#43c7ff 29%,#21a7fa 62%,#0581e8 100%)!important;
     color:#00162c;
@@ -490,8 +490,9 @@ body:has(dialog[open]) .recapCottage .smoke,body:has(dialog[open]) .thermoLevel{
 #opts .wxfoot{margin-top:4px}
 #opts #refresh{min-height:39px;font-size:13px;padding:0 10px}
 #opts #stamp{font-size:12px;min-width:0}
-#opts .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-#opts .toggles button{min-height:46px;margin:0;padding:8px 3px;font-size:14px;line-height:1.2}
+#opts .toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+#opts .toggles button{min-height:50px;margin:0;padding:7px 3px;font-size:12px;line-height:1.3;white-space:pre-line;font-weight:600}
+#opts .toggles button[aria-pressed=false]{background:#222226;color:#a8a8af}
 #opts #backupStatus,#opts #syncStatus{font-size:13px;margin-top:6px}
 #opts .search input{padding:12px;min-height:48px;font:17px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;appearance:none;-webkit-appearance:none;color:#fff;-webkit-text-fill-color:#fff;caret-color:#fff;user-select:text;-webkit-user-select:text}
 #opts .search input::placeholder{color:#a7a7b0;-webkit-text-fill-color:#a7a7b0}
@@ -511,7 +512,7 @@ body:has(dialog[open]) .recapCottage .smoke,body:has(dialog[open]) .thermoLevel{
  #opts fieldset{margin-top:10px}
  #opts fieldset label{min-height:31px}
  #opts .toggles{margin-top:8px}
- #opts .toggles button{font-size:13px}
+ #opts .toggles button{font-size:12px}
 }
 @media(max-height:604px){
  #opts .commands small:not(#pending){display:none}
@@ -684,8 +685,12 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 <p id="info" role="status"></p>
 <div class="wxfoot"><span id="stamp" role="status"></span><button id="refresh" aria-label="Aggiorna il meteo da Open-Meteo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10A9 9 0 1 0 20 16M21 4V10H15"/></svg><span id="updated">Aggiorna</span></button></div>
 
-<div class="toggles"><button type="button" id="motion">Disabilita animazioni</button>
-<button type="button" id="soundToggle" aria-pressed="true" aria-label="Audio">Audio ON</button></div>
+<div class="toggles"><button type="button" id="motion" aria-pressed="true" aria-label="Animazioni">Animazioni
+ON</button>
+<button type="button" id="soundToggle" aria-pressed="true" aria-label="Effetti sonori">Effetti sonori
+ON</button>
+<button type="button" id="musicToggle" aria-pressed="true" aria-label="Musica">Musica
+ON</button></div>
 </dialog>
 <dialog id="modal" aria-labelledby="modalDate">
         <div class="sheet-top">
@@ -785,7 +790,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
             let muted=false;
             try { muted=localStorage.getItem(muteKey)==='true'; } catch {}
             function paintSound(){
-                soundButton.textContent=muted?'Audio OFF':'Audio ON';
+                soundButton.textContent=muted?'Effetti sonori\nOFF':'Effetti sonori\nON';
                 soundButton.setAttribute?.('aria-pressed',String(!muted));
             }
             soundButton.onclick=()=>{
@@ -795,6 +800,27 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
                 paintSound();
             };
             paintSound();
+            // Migrate the former general audio preference once; keep the two switches independent thereafter.
+            const musicButton=document.getElementById('musicToggle');
+            if(musicButton && musicButton!==soundButton){
+                const musicKey='planner_music_muted';
+                let musicMuted=muted;
+                try{
+                    const saved=localStorage.getItem(musicKey);
+                    if(saved==null)localStorage.setItem(musicKey,String(musicMuted));
+                    else musicMuted=saved==='true';
+                }catch{}
+                const paintMusic=()=>{
+                    musicButton.textContent=musicMuted?'Musica\nOFF':'Musica\nON';
+                    musicButton.setAttribute('aria-pressed',String(!musicMuted));
+                };
+                musicButton.onclick=()=>{
+                    musicMuted=!musicMuted;
+                    try{localStorage.setItem(musicKey,String(musicMuted))}catch{}
+                    paintMusic();
+                };
+                paintMusic();
+            }
 
             function sampleFor(ctx, key) {
                 if (samples.has(key)) return samples.get(key);
@@ -1918,7 +1944,8 @@ let preference=read(motionKey);
 function applyMotion(){
  const paused=typeof preference==='boolean' ? preference : motion.matches;
  document.documentElement.classList.toggle('stop',paused);
- byId('motion').textContent=paused?'Attiva animazioni':'Disabilita animazioni';
+ byId('motion').textContent=paused?'Animazioni\nOFF':'Animazioni\nON';
+ byId('motion').setAttribute('aria-pressed',String(!paused));
 }
 motion.addEventListener?.('change',()=>{preference=null;applyMotion()});
 byId('motion').onclick=()=>{
@@ -2186,7 +2213,7 @@ update();
     updateOrientation();requestPortrait();
 })();
 </script>
-<script src="./days-ambience.js?v=2" defer></script>
+<script src="./days-ambience.js?v=3" defer></script>
 </body>
 </html>
 

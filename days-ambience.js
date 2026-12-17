@@ -3,9 +3,11 @@
  const URL='./days-ambience-128.mp3';
  const LEVEL=.0245, FADE_IN=.9, FADE_OUT=.4;
  let ctx,buffer,loading,active,retiring,attemptedAt=-Infinity,leaving=false;
- const soundButton=document.getElementById('soundToggle');
+ const musicButton=document.getElementById('musicToggle');
+ const soundButton=musicButton||document.getElementById('soundToggle');
  function enabled(){
   if(document.hidden||leaving)return false;
+  if(musicButton){return musicButton.getAttribute('aria-pressed')==='true'}
   if(soundButton?.textContent==='Audio OFF'||soundButton?.textContent==='Attiva suoni')return false;
   if(soundButton?.textContent==='Audio ON')return true;
   try{return localStorage.getItem('planner_sounds_muted')!=='true'}catch{return true}
