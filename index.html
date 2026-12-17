@@ -355,7 +355,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 .bFields label{font-size:14px;font-weight:600;color:#ddd;min-width:0}
 #bEdit [hidden]{display:none}
 /* Same day proportions. The panel below the separator scrolls on its own. */
-:root{--mint:#83f5cf}
+:root{--mint:#73e67c}
 .day.mint{background:var(--mint)!important;color:#001c17}
 .day.mint .day-note{font-weight:900;font-size:clamp(7px,1.9vw,9px);letter-spacing:-.08px}
 .color-opt{width:min(10.65vw,49px)}
@@ -395,20 +395,16 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 .panelHead h2{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.45px}
 .panelHead h2 svg{width:23px;height:23px}
 .panelHead>span{font-size:14px;color:#b7b7bf}
-.plusTotalCard{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mint);background:#0b3029;border:1px solid #287963;border-radius:16px;padding:clamp(14px,2.4dvh,26px) 20px}
+.plusTotalCard{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mint);background:#10341b;border:1px solid #347a40;border-radius:16px;padding:clamp(14px,2.4dvh,26px) 20px}
 .plusTotalCard h2{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.35px}
 .plusTotalCard svg{width:24px;height:24px}
 #totalUnit{display:block;color:#d4ede5;font-size:15px;margin-top:5px}
 #plusTotal{font-size:clamp(38px,12vw,56px);letter-spacing:-1.6px;line-height:1;font-variant-numeric:tabular-nums}
-#monthPeople{display:grid;gap:6px}
-.monthlyPerson{display:flex;align-items:center;padding:8px 12px;gap:12px;width:100%;min-height:50px;text-align:left;font-size:16px}
-.monthlyPerson::after{content:"";margin:0 3px 0 auto;flex:none;width:7px;height:7px;border:solid #a3a3ae;border-width:2px 2px 0 0;transform:rotate(45deg)}
-.monthlyPerson .when{display:flex;align-items:center;gap:7px;min-width:68px;border-right:1px solid #44444a}
-.when span{font-size:12px;color:#ffafc8;width:25px;text-align:center}
-.when strong{font-size:19px}
-.personName{overflow-wrap:anywhere;min-width:0}
-.monthlyPerson.today{border-color:#f594b1;background:#361d2a}
-.monthlyPerson.today .when span{width:auto}
+#monthPeople{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.monthlyPerson{display:flex;flex:1 1 auto;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;color:#fff;text-align:left;font-size:15px;line-height:1.25}
+.monthlyPerson .when{flex:none;min-width:47px;padding-right:8px;border-right:1px solid #44444a;font:inherit;font-weight:600;font-variant-numeric:tabular-nums;color:#cacacf;white-space:nowrap}
+.monthlyPerson .personName{font:inherit;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.monthlyPerson.today{border-color:#f594b1}
 #monthPeople p{font-size:14px;color:#b7b7bf;line-height:1.4;padding-bottom:4px}
 @media(max-height:763px){#panelNav{margin-block:2px}#panelNav button{min-height:31px}#dayPanel .wxhead{min-height:50px}#dayPanel{flex-basis:152px}}
 @media(max-height:575px){#panelNav button{min-height:27px}#dayPanel{flex-basis:min(152px,31dvh)}}
@@ -419,8 +415,10 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 #opts .sheet-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;margin-bottom:8px}
 #optsTitle{grid-column:2;grid-row:1;text-align:center;font-size:21px;line-height:1.15}
 #closeOpt{grid-column:1;grid-row:1;display:grid;place-items:center;padding:0;margin:0;border-radius:50%;background:none;color:#f5f5f7;appearance:none;-webkit-appearance:none}
-#closeOpt svg{display:block;box-sizing:border-box;width:32px;height:32px;padding:8px;border-radius:50%;background:#343439}
-#closeOpt:active svg{background:#56565c}
+#closeOpt svg,#closeDay svg{display:block;box-sizing:border-box;width:32px;height:32px;padding:8px;border-radius:50%;background:#343439}
+#closeOpt:active svg,#closeDay:active svg{background:#56565c}
+#modal .sheet-top{gap:8px}
+#closeDay{flex:0 0 44px;display:grid;place-items:center;padding:0;margin:0 -6px 0 0;border-radius:50%;background:none;color:#f5f5f7;appearance:none;-webkit-appearance:none}
 #opts .commands{padding:0 13px;border-radius:15px}
 #opts .commands button{font-size:15px;line-height:1.2;padding:10px 0;gap:11px;min-height:46px}
 #opts .commands svg{width:22px;height:22px}
@@ -594,7 +592,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 <dialog id="modal" aria-labelledby="modalDate">
         <div class="sheet-top">
             <h2 id="modalDate">Data</h2>
-            <button type="button" class="close-btn" aria-label="Chiudi" onclick="closeModal()">×</button>
+            <button type="button" class="close-btn" aria-label="Chiudi" id="closeDay"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
         </div>
         <div class="bGroup" id="bDay"></div>
         <div class="label-row">Colore <span id="colorName" aria-live="polite"></span></div>
@@ -636,7 +634,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 
         const byId = id => document.getElementById(id);
         const colors = {
-            red:'Rosso', yellow:'Giallo', green:'Verde', mint:'Verde acqua · SMART+',
+            red:'Rosso', yellow:'Giallo', green:'Verde', mint:'Verde chiaro · SMART+',
             blue:'Azzurro', white:'Bianco', none:'Automatico'
         };
         let db, currentUser, dayEvents = {};
@@ -1080,18 +1078,14 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
         const date=new Date(year,month,Number(b.date.slice(-2)));
         if(date.getMonth()!==month)continue;
         const key=getDateString(date),isToday=key===today;
-        const row=document.createElement('button');
-        row.type='button';
+        const row=document.createElement('div');
         row.className='monthlyPerson'+(isToday?' today':'');
-        row.setAttribute('aria-label','Apri '+date.toLocaleDateString('it-IT',{dateStyle:'long'})+', compleanno di '+b.name);
-        const when=document.createElement('span'),dow=document.createElement('span');
-        const num=document.createElement('strong'),who=document.createElement('span');
+        const when=document.createElement('time'),who=document.createElement('span');
         when.className='when';who.className='personName';
-        dow.textContent=isToday?'Oggi':['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][date.getDay()];
-        num.textContent=date.getDate();
+        when.setAttribute('datetime',key);
+        when.textContent=bPad(date.getDate())+'/'+bPad(month+1);
         who.textContent=b.name;
-        when.append(dow,num);row.append(when,who);
-        row.onclick=()=>{playBip();openModal(date,holidays[key])};
+        row.append(when,who);
         rows.push(row);
     }
     const hasBirthdays=rows.length>0;
@@ -1396,6 +1390,7 @@ function addSea(button,column){
             if (commitDates({[date]:{color:null,note:null}},hasBirthdays?remaining:null)) closeModal();
         }
         function closeModal() { modal.close(); }
+        byId('closeDay').onclick=()=>{playBip();closeModal()};
 
         function hasEntry(ev) { return Boolean(ev?.color || ev?.note || ev?.details); }
         function sameEntry(a, b) {
