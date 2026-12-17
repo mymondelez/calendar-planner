@@ -376,16 +376,19 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
  .weekdays{margin-bottom:6px}
  .days{min-height:230px}
 }
-#panelNav{flex:none;display:flex;align-items:center;margin:5px 12px 4px;gap:4px;padding:3px;border-radius:13px;background:#1a1a1e}
-#panelNav button{flex:1;min-width:0;min-height:34px;padding:2px 0;border:none;border-radius:10px;font-size:clamp(11px,3.25vw,14px);letter-spacing:-.15px;color:#c3c4cd;background:transparent}
-#panelNav button[aria-pressed=true],#panelNav #opt[aria-expanded=true]{color:white;background:#39393e;box-shadow:0 1px 3px #0005}
-#panelNav #opt{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;letter-spacing:.15px}
-#panelNav #opt svg{width:15px;height:15px;flex:none}
-#panelNav button[hidden],#dayPanel>section[hidden]{display:none}
-#panelNav button:focus-visible,#dayPanel button:focus-visible{outline-offset:-2px}
-#panelNav,#dayPanel,#dayPanel button{-webkit-tap-highlight-color:transparent}
-/* No nested snap scroller. Only oversized page contents scroll natively. */
-#dayPanel{position:relative;flex:1 0 clamp(170px,21dvh,178px);min-height:0;overflow:hidden;overflow-anchor:none}
+:root{--selected-control:#39393e}
+#panelBar{flex:none;display:flex;align-items:stretch;margin:5px 12px 4px;gap:8px;min-width:0}
+#panelNav{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.28fr 1fr;align-items:center;gap:3px;padding:3px;border-radius:13px;background:#1a1a1e}
+#panelNav button,#panelBar #opt{min-width:0;min-height:34px;padding:2px 0;border:none;border-radius:10px;font-size:clamp(11px,3.25vw,14px);letter-spacing:-.15px;color:#c3c4cd;background:transparent}
+#panelNav button[aria-pressed=true],#panelBar #opt,.header .today-btn{color:white;background:var(--selected-control);box-shadow:0 1px 3px #0005}
+#panelBar #opt{display:flex;flex:none;align-items:center;justify-content:center;gap:4px;padding:0 12px;white-space:nowrap;letter-spacing:.15px;border-radius:12px}
+#panelBar #opt svg{width:15px;height:15px;flex:none}
+.header .today-btn{margin-right:8px}
+#dayPanel>section[hidden]{display:none}
+#panelBar button:focus-visible,#dayPanel button:focus-visible{outline-offset:-2px}
+#panelBar,#dayPanel,#dayPanel button{-webkit-tap-highlight-color:transparent}
+@media(max-width:365px){#panelBar{gap:6px}#panelBar #opt{padding-inline:9px;font-size:11.5px} .header .today-btn{margin-right:5px}}
+#dayPanel{touch-action:pan-y;position:relative;flex:1 0 clamp(170px,21dvh,178px);min-height:0;overflow:hidden;overflow-anchor:none}
 #dayPanel>section{
  height:100%;margin:0;padding:6px 12px 4px;display:flex;flex-direction:column;
  overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
@@ -408,8 +411,8 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 .monthlyPerson .personName{font:inherit;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .monthlyPerson.today{border-color:#f594b1}
 #monthPeople p{grid-column:1/-1;font-size:14px;color:#b7b7bf;line-height:1.4;padding-bottom:4px}
-@media(max-height:763px){#panelNav{margin-block:2px}#panelNav button{min-height:31px}#dayPanel{flex-basis:152px}.plusTotalCard{min-height:94px}}
-@media(max-height:575px){#panelNav button{min-height:27px}#dayPanel{flex-basis:min(152px,31dvh)}}
+@media(max-height:763px){#panelBar{margin-block:2px}#panelNav button,#panelBar #opt{min-height:31px}#dayPanel{flex-basis:152px}.plusTotalCard{min-height:94px}}
+@media(max-height:575px){#panelNav button,#panelBar #opt{min-height:27px}#dayPanel{flex-basis:min(152px,31dvh)}}
 @media(max-width:365px){#panelNav button{font-size:11.5px}#dayPanel .panelHead h2,#dayPanel .city{font-size:18px}#dayPanel .panelHead>span,#dayPanel #detail{font-size:12px}.color-opt{width:10.1vw}}
 /* Compact options with a 44px close target and centered title. */
 #opts{padding:10px 16px max(14px,env(safe-area-inset-bottom))}
@@ -472,13 +475,23 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
             </div>
             <div id="daysContainer" class="days"></div>
             </div>
-<div id="panelNav" role="group" aria-label="Pagine del riepilogo">
-  <button type="button" id="showPeople" aria-controls="peopleSection" hidden>Compleanni</button>
+<div id="panelBar">
+ <div id="panelNav" role="group" aria-label="Pagine del riepilogo">
   <button type="button" id="showWeather" aria-controls="weatherSection" aria-pressed="true">Meteo</button>
-  <button type="button" id="showTotal" aria-controls="recap">SMART+</button>
+  <button type="button" id="showPeople" aria-controls="peopleSection" aria-pressed="false">Compleanni</button>
+  <button type="button" id="showTotal" aria-controls="recap" aria-pressed="false">SMART+</button>
+ </div>
   <button type="button" id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
 </div>
 <div id="dayPanel" role="region" aria-label="Riepilogo e meteo">
+<section id="weatherSection" class="weather" aria-labelledby="wxTitle">
+<div class="wxhead">
+<div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><div id="detail" aria-live="polite">Meteo · 7 giorni</div></div>
+
+</div>
+<div id="forecast" role="group" aria-label="Meteo per sette giorni"></div>
+<p id="weatherWarning" role="status"></p>
+</section>
 <section id="peopleSection" hidden class="panelSection" aria-labelledby="peopleTitle">
   <div class="panelHead"><h2 id="peopleTitle"><svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
  <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
@@ -492,14 +505,6 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 </svg> Compleanni</h2><span id="peopleMonth"></span></div>
   <div id="monthPeople"></div>
  </section>
-<section id="weatherSection" class="weather" aria-labelledby="wxTitle">
-<div class="wxhead">
-<div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><div id="detail" aria-live="polite">Meteo · 7 giorni</div></div>
-
-</div>
-<div id="forecast" role="group" aria-label="Meteo per sette giorni"></div>
-<p id="weatherWarning" role="status"></p>
-</section>
 <section id="recap" class="panelSection" aria-labelledby="plusTitle" hidden>
   <div class="panelHead"><h2 id="plusTitle"><svg viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10.5 12 2l10 8.5M5 8v7m14-7v7"/><rect x="7.5" y="12" width="9" height="7" rx="1"/><path d="M5 21h14"/></svg> SMART+</h2></div>
   <div class="plusTotalCard"><span id="totalUnit">giorni inseriti</span><strong id="plusTotal" aria-live="polite">0</strong>
@@ -985,11 +990,9 @@ bFile.onchange=async()=>{
 updateBirthdayCount();
 
 const dayPanel=byId('dayPanel'),peopleSection=byId('peopleSection'),weatherSection=byId('weatherSection'),recap=byId('recap');
-const panelButtons=new Map([[peopleSection,byId('showPeople')],[weatherSection,byId('showWeather')],[recap,byId('showTotal')]]);
-let activePage=null, birthdaysFirst=false, pageGesture=null;
-function panelPages(){
-    return birthdaysFirst?[peopleSection,weatherSection,recap]:[weatherSection,recap];
-}
+const panelButtons=new Map([[weatherSection,byId('showWeather')],[peopleSection,byId('showPeople')],[recap,byId('showTotal')]]);
+let activePage=null, pageGesture=null;
+function panelPages(){return [weatherSection,peopleSection,recap];}
 function showPage(target,reset=false){
     const pages=panelPages();
     if(!pages.includes(target))target=pages[0];
@@ -1003,36 +1006,32 @@ function showPage(target,reset=false){
     }
     if(reset || previous!==target)target.scrollTop=0;
     if(!reset && previous!==target && target.animate && !document.documentElement.classList.contains('stop')){
-        const dy=pages.indexOf(previous)<pages.indexOf(target)?12:-12;
-        target.animate([{opacity:.25,transform:'translateY('+dy+'px)'},{opacity:1,transform:'translateY(0)'}],{duration:165,easing:'ease-out'});
+        const dx=pages.indexOf(previous)<pages.indexOf(target)?'28%':'-28%';
+        target.animate([{opacity:.45,transform:'translateX('+dx+')'},{opacity:1,transform:'translateX(0)'}],{duration:230,easing:'cubic-bezier(.2,.7,.25,1)'});
     }
 }
-for(const [page,button] of panelButtons)button.onclick=()=>showPage(page,true);
+for(const [page,button] of panelButtons)button.onclick=()=>showPage(page);
 function pageStep(direction){
     const pages=panelPages();
     const target=pages[pages.indexOf(activePage)+direction];
     if(target)showPage(target);
 }
-function hasMoreContent(page,dir){
-    return dir<0?page.scrollTop>3:page.scrollHeight-page.clientHeight-page.scrollTop>3;
-}
-// One active section. A long list owns the gesture until a new swipe starts at its edge.
+// A horizontal swipe changes cards; vertical movement belongs to the active card.
 dayPanel.addEventListener('touchstart',event=>{
     pageGesture=null;
     if(event.touches.length!==1 || !activePage)return;
     const t=event.touches[0];
-    pageGesture={x:t.clientX,y:t.clientY,id:t.identifier,dir:0,
-        canUp:!hasMoreContent(activePage,-1),canDown:!hasMoreContent(activePage,1)};
+    pageGesture={x:t.clientX,y:t.clientY,id:t.identifier,dir:0};
 },{passive:true});
 dayPanel.addEventListener('touchmove',event=>{
     const g=pageGesture,t=event.touches[0];
     if(!g)return;
     if(event.touches.length!==1||t.identifier!==g.id){pageGesture=null;return}
-    const dy=g.y-t.clientY, dx=g.x-t.clientX;
+    const dx=g.x-t.clientX, dy=g.y-t.clientY;
     if(!g.dir){
-        if(Math.max(Math.abs(dy),Math.abs(dx))<6)return;
-        if(Math.abs(dy)<=Math.abs(dx)||(dy>0?!g.canDown:!g.canUp)){pageGesture=null;return}
-        g.dir=Math.sign(dy);
+        if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+        if(Math.abs(dx)<1.25*Math.abs(dy)){pageGesture=null;return}
+        g.dir=Math.sign(dx);
     }
     if(event.cancelable)event.preventDefault();
 },{passive:false});
@@ -1040,28 +1039,25 @@ dayPanel.addEventListener('touchcancel',()=>{pageGesture=null},{passive:true});
 dayPanel.addEventListener('touchend',event=>{
     const g=pageGesture,t=event.changedTouches[0];pageGesture=null;
     if(!g||event.touches.length||!t||t.identifier!==g.id)return;
-    const dy=g.y-t.clientY;
-    if(Math.abs(dy)<30 || Math.abs(dy)<1.15*Math.abs(t.clientX-g.x))return;
-    if((dy>0?!g.canDown:!g.canUp)||(g.dir&&Math.sign(dy)!==g.dir))return;
+    const dx=g.x-t.clientX;
+    if(Math.abs(dx)<35 || Math.abs(dx)<1.3*Math.abs(t.clientY-g.y))return;
+    if(g.dir&&Math.sign(dx)!==g.dir)return;
     if(event.cancelable)event.preventDefault();
-    pageStep(Math.sign(dy));
+    pageStep(Math.sign(dx));
 },{passive:false});
-let wheelTime=-Infinity,wheelDir=0,wheelDistance=0,wheelMode='';
+let wheelTime=-Infinity,wheelDir=0,wheelDistance=0,wheelDone=false;
 dayPanel.addEventListener('wheel',event=>{
-    if(event.ctrlKey||!event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!activePage)return;
-    const dir=Math.sign(event.deltaY),now=performance.now();
-    // A reversal is a fresh gesture even while the last trackpad event is recent.
+    if(event.ctrlKey||!event.deltaX||Math.abs(event.deltaX)<=Math.abs(event.deltaY)||!activePage)return;
+    const dir=Math.sign(event.deltaX),now=performance.now();
     if(dir!==wheelDir||now-wheelTime>150){
-        wheelDir=dir;wheelDistance=0;
-        wheelMode=hasMoreContent(activePage,dir)?'list':'page';
+        wheelDir=dir;wheelDistance=0;wheelDone=false;
     }
     wheelTime=now;
-    if(wheelMode==='list')return;
     if(event.cancelable)event.preventDefault();
-    if(wheelMode==='done')return;
-    wheelDistance+=Math.abs(event.deltaY)*(event.deltaMode===1?16:event.deltaMode===2?dayPanel.clientHeight:1);
+    if(wheelDone)return;
+    wheelDistance+=Math.abs(event.deltaX)*(event.deltaMode===1?16:event.deltaMode===2?dayPanel.clientWidth:1);
     if(wheelDistance<12)return;
-    wheelMode='done';
+    wheelDone=true;
     pageStep(dir);
 },{passive:false});
 
@@ -1090,9 +1086,6 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
         rows.push(row);
     }
     const hasBirthdays=rows.length>0;
-    const showPeople=hasBirthdays || !bAvailable;
-    const reordered=showPeople!==birthdaysFirst;
-    birthdaysFirst=showPeople;
 
     if(!hasBirthdays){
         const empty=document.createElement('p');
@@ -1100,9 +1093,8 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
         rows.push(empty);
     }
     list.replaceChildren(...rows);
-    if(monthChanged || reordered || !activePage){
-        showPage(panelPages()[0],true);
-    }
+    if(!activePage)showPage(weatherSection,true);
+    else if(monthChanged)activePage.scrollTop=0;
 }
 
         let displayedMonth=null, birthdayTimer;
