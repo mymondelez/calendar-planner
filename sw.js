@@ -15,7 +15,7 @@ async function networkFirst(request) {
   }
 }
 const soundCache='days-ambience-v1';
-const sounds=new Set(['days-ambience.js','days-ambience.js?v=2','days-ambience.js?v=3','days-ambience-128.mp3'].map(name=>new URL(name,self.registration.scope).href));
+const sounds=new Set(['days-ambience.js','days-ambience.js?v=2','days-ambience.js?v=3','days-ambience.js?v=4','days-ambience-128.mp3','days-base-32.mp3'].map(name=>new URL(name,self.registration.scope).href));
 async function soundFirst(request){
   const cached=await caches.match(request,{cacheName:soundCache});
   if(cached)return cached;
