@@ -318,9 +318,24 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 .day>.cakeArt{position:absolute;top:3%;right:4%;width:30%;height:auto;max-width:19px;z-index:2;pointer-events:none}
 .day.has-bday.has-details::after{top:calc(50% - 3px);right:4%;width:17%;height:7px;z-index:2}
 @media(max-width:365px){.day>.cakeArt{width:28%;top:2%}.day.has-bday.has-details::after{width:14%;right:3%}}
-.wick{transform-origin:10px 6px;animation:candle 1.4s ease-in-out infinite}
-@keyframes candle{0%,100%{transform:rotate(-9deg) scaleY(.88)}42%{transform:rotate(11deg) scaleY(1.05)}67%{transform:rotate(-5deg) scaleY(.97)}}
-.stop .wick,body:has(dialog[open]) .day .wick{animation:none}
+/* Pulse the whole tile and its cake in phase, independent of the day's fill. */
+html:not(.stop) .day.is-today.birthday-now{
+ animation:celebrateDay 2.6s ease-in-out infinite;
+}
+html:not(.stop) .day.is-today.birthday-now>.cakeArt{
+ animation:celebrateCake 2.6s ease-in-out infinite;
+ transform-origin:center;
+}
+@keyframes celebrateDay{
+ 0%,100%{opacity:1;transform:scale(1)}
+ 50%{opacity:.74;transform:scale(.955)}
+}
+@keyframes celebrateCake{
+ 0%,100%{opacity:1;transform:scale(1.05)}
+ 50%{opacity:.56;transform:scale(.9)}
+}
+body:has(dialog[open]) .day.birthday-now,
+body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 #bList,#bEdit{max-width:480px;background:#1c1c1e}
 #bEdit{bottom:var(--keyboard,0px);max-height:min(calc(100dvh - env(safe-area-inset-top) - 8px),var(--visible-height,95vh))}
 #bList{max-height:min(85dvh,730px);padding-top:0}
@@ -808,7 +823,24 @@ bFile.onchange=async()=>{
 };
 updateBirthdayCount();
 
-        let renderTimer;
+        let renderTimer, birthdayTimer;
+        // Local wall-clock boundaries, including days when the UTC offset changes.
+        function scheduleCalendarRefresh(now) {
+            clearTimeout(birthdayTimer);
+            if (document.hidden) return;
+            const y = now.getFullYear(), m = now.getMonth();
+            const end = now.getHours() < 23 && birthdays.some(b=>b.date===getDateString(now).slice(5));
+            const next = new Date(y, m, now.getDate(), end ? 23 : 24);
+            birthdayTimer = setTimeout(() => {
+                if (document.hidden) return;
+                const current = new Date();
+                // Follow today across a month boundary only when viewing the current month.
+                if (currentDate.getFullYear()===y && currentDate.getMonth()===m) {
+                    currentDate = new Date(current.getFullYear(), current.getMonth(), 1);
+                }
+                renderCalendar(true);
+            }, Math.max(0, next.getTime() - Date.now()));
+        }
         function renderCalendar(immediate = false) {
             const container = document.getElementById('daysContainer');
             clearTimeout(renderTimer);
@@ -828,7 +860,9 @@ updateBirthdayCount();
                 const cursor = new Date(y, m, 1 - gap);
                 container.innerHTML = '';
                 const holidays = getHolidays(y);
-                const todayStr = getDateString(new Date());
+                const now = new Date();
+                const todayStr = getDateString(now);
+                scheduleCalendarRefresh(now);
 
                 for (let i = 0; i < 42; i++) {
                     const iterDate = new Date(cursor);
@@ -874,6 +908,7 @@ updateBirthdayCount();
                     const people = birthdays.filter(b=>b.date===dStr.slice(5));
                     if (people.length && !dayEl.disabled) {
                         dayEl.classList.add('has-bday');
+                        if (dStr === todayStr && now.getHours() < 23) dayEl.classList.add('birthday-now');
                         dayEl.append(bIcon());
                     }
                     dayEl.append(number, text);
@@ -956,7 +991,9 @@ function addSea(button,column){
         }
         byId('todayBtn').onclick = () => {playBip();goToday()};
         function resumeCalendar(){
-            if(!document.hidden && !document.querySelector('dialog[open]')) goToday();
+            if(document.hidden) { clearTimeout(birthdayTimer); return; }
+            if(document.querySelector('dialog[open]')) renderCalendar(true);
+            else goToday();
         }
         document.addEventListener('visibilitychange', resumeCalendar);
         window.addEventListener('pageshow', event => {if(event.persisted)resumeCalendar()});
