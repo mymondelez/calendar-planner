@@ -73,10 +73,6 @@
         .backup button:active { background: #333; }
         #syncStatus:not(:empty), #backupStatus:not(:empty) { margin: 8px auto 0; max-width: 32em; color: #ccc; font-size: 14px; line-height: 1.4; }
 
-        /* Effetto Fade */
-        #daysContainer { transition: opacity 0.15s ease-in-out; opacity: 1; }
-        #daysContainer.fading { opacity: 0; }
-
         .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
         .day { 
             aspect-ratio: 4 / 4.8; background: var(--bg-secondary); border: 1px solid var(--border-color); 
@@ -303,9 +299,7 @@ html:not(.stop) .day.blue{
 body:has(dialog[open]) .cottage .smoke{animation-play-state:paused}
 body:has(dialog[open]) .ember *{animation-play-state:paused}
 .stop .water {display:none}
-.stop #daysContainer {transition:none}
 body:has(dialog[open]) .water svg {animation-play-state:paused}
-@media (prefers-reduced-motion: reduce){#daysContainer{transition:none}}
 @media(max-width:365px){.day.is-today .day-number:before{top:3px}}
 @media(max-width:350px){.header h1{font-size:clamp(18px,6.35vw,22px)}}
 #soundToggle{margin-top:10px}
@@ -373,7 +367,13 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 #panelJump svg{width:18px;height:18px;transition:transform .2s}
 #panelJump[data-up=true] svg{transform:rotate(180deg)}
 .stop #panelJump svg{transition:none}
-#panelJump:focus-visible,#dayPanel:focus-visible{outline-offset:-2px}
+#panelJump:focus-visible{outline-offset:-2px}
+/* Keep keyboard focus on the actual controls, not on the scrolling wrapper. */
+#dayPanel:focus{outline:none}
+#dayPanel,#dayPanel button{-webkit-tap-highlight-color:transparent}
+#dayPanel .monthlyPerson:focus-visible{outline-offset:-3px}
+#dayPanel>.panelSection{border-top:none;padding:4px 12px 16px}
+#dayPanel>.panelSection+.weather{border-top:1px solid #2c2c2e;padding-top:13px}
 #dayPanel{position:relative;flex:1 0 clamp(135px,21dvh,178px);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#555 transparent;overflow-anchor:none}
 #dayPanel .weather{padding-top:0}
 #dayPanel .wxhead{padding-top:0;min-height:54px}
@@ -426,8 +426,8 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
             <div id="daysContainer" class="days"></div>
             </div>
 <button type="button" id="panelJump" aria-label="Mostra SMART+ e compleanni" aria-controls="dayPanel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
-<div id="dayPanel" role="region" aria-label="Meteo, SMART+ e compleanni" tabindex="0">
-<section class="weather" aria-labelledby="wxTitle">
+<div id="dayPanel" role="region" aria-label="Riepilogo e meteo">
+<section id="weatherSection" class="weather" aria-labelledby="wxTitle">
 <div class="wxhead">
 <div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><div id="detail" aria-live="polite">Meteo · 7 giorni</div></div>
 <button id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
@@ -447,7 +447,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
    <div class="stat"><span>Tutti gli anni</span><strong id="plusTotal">0</strong></div>
   </div>
  </section>
- <section class="panelSection" aria-labelledby="peopleTitle">
+ <section id="peopleSection" class="panelSection" aria-labelledby="peopleTitle">
   <div class="panelHead"><h2 id="peopleTitle"><svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
  <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
  <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
@@ -809,7 +809,7 @@ function persistBirthdays(next){
     updateBirthdayCount();
     if(bList.open)drawBirthdayList();
     if(modal.open)drawBirthdayDay(getDateString(selectedDate).slice(5));
-    renderCalendar(true);
+    renderCalendar();
     return true;
 }
 function newBirthdays(rows=[]){
@@ -894,16 +894,23 @@ bFile.onchange=async()=>{
 updateBirthdayCount();
 
 const dayPanel=byId('dayPanel'), jump=byId('panelJump');
+const peopleSection=byId('peopleSection'), weatherSection=byId('weatherSection'), recap=byId('recap');
+let birthdaysFirst=false;
+function panelTarget(){
+    return birthdaysFirst ? weatherSection : recap;
+}
 function showPanelDirection(){
-    const up=dayPanel.scrollTop>Math.min(byId('recap').offsetTop,dayPanel.scrollHeight-dayPanel.clientHeight)*.5;
-    if(jump.dataset.up===String(up))return;
+    const remaining=Math.max(0,dayPanel.scrollHeight-dayPanel.clientHeight);
+    const up=dayPanel.scrollTop>Math.min(panelTarget().offsetTop,remaining)*.5;
     jump.dataset.up=String(up);
-    jump.setAttribute('aria-label',up?'Torna al meteo':'Mostra SMART+ e compleanni');
+    jump.setAttribute('aria-label',birthdaysFirst
+        ? (up?'Torna ai compleanni':'Mostra il meteo')
+        : (up?'Torna al meteo':'Mostra SMART+ e compleanni'));
 }
 dayPanel.addEventListener('scroll',showPanelDirection,{passive:true});
 jump.onclick=()=>{
-    const top=jump.dataset.up==='true'?0:byId('recap').getBoundingClientRect().top-dayPanel.getBoundingClientRect().top+dayPanel.scrollTop;
-    dayPanel.scrollTop=top;
+    dayPanel.scrollTop=jump.dataset.up==='true'?0:panelTarget().offsetTop;
+    showPanelDirection();
 };
 function smartCounts(events,year,month){
     const annual=year+'-', monthly=annual+bPad(month+1)+'-';
@@ -916,7 +923,7 @@ function smartCounts(events,year,month){
     }
     return {total,inYear,inMonth};
 }
-function drawRecap(year,month,title,holidays,today){
+function drawRecap(year,month,title,holidays,today,monthChanged){
     const counts=smartCounts(dayEvents,year,month);
     byId('plusMonthLabel').textContent=title;
     byId('plusYearLabel').textContent=String(year);
@@ -945,16 +952,24 @@ function drawRecap(year,month,title,holidays,today){
         row.onclick=()=>{playBip();openModal(date,holidays[key])};
         rows.push(row);
     }
-    if(!rows.length){
+    const hasBirthdays=rows.length>0;
+    const reordered=hasBirthdays!==birthdaysFirst;
+    if(reordered){
+        birthdaysFirst=hasBirthdays;
+        if(hasBirthdays)dayPanel.insertBefore(peopleSection,weatherSection);
+        else recap.append(peopleSection);
+    }
+    if(!hasBirthdays){
         const empty=document.createElement('p');
         empty.textContent=bAvailable?'Nessun compleanno questo mese.':'Archivio compleanni non disponibile.';
         rows.push(empty);
     }
     list.replaceChildren(...rows);
+    if(monthChanged || reordered)dayPanel.scrollTop=0;
     showPanelDirection();
 }
 
-        let renderTimer, birthdayTimer;
+        let displayedMonth=null, birthdayTimer;
         // Local wall-clock boundaries, including days when the UTC offset changes.
         function scheduleCalendarRefresh(now) {
             clearTimeout(birthdayTimer);
@@ -969,91 +984,98 @@ function drawRecap(year,month,title,holidays,today){
                 if (currentDate.getFullYear()===y && currentDate.getMonth()===m) {
                     currentDate = new Date(current.getFullYear(), current.getMonth(), 1);
                 }
-                renderCalendar(true);
+                renderCalendar();
             }, Math.max(0, next.getTime() - Date.now()));
         }
-        function renderCalendar(immediate = false) {
+        function renderCalendar() {
             const container = document.getElementById('daysContainer');
-            clearTimeout(renderTimer);
-            if(!immediate) container.classList.add('fading');
+            const y = currentDate.getFullYear(), m = currentDate.getMonth();
+            const monthKey = y * 12 + m;
+            const monthChanged = displayedMonth !== monthKey;
+            const assemble = monthChanged && displayedMonth !== null &&
+                !document.documentElement.classList.contains('stop');
+            displayedMonth = monthKey;
+            const names = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 
-            const draw = () => {
-                const y = currentDate.getFullYear(), m = currentDate.getMonth();
-                const names = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
-                
-                // Mese sopra e Anno sotto
-                document.getElementById('monthHeader').innerHTML = `${names[m]} <span class="year">${y}</span>`;
-                
-                document.getElementById('prevBtn').disabled = (y === 2026 && m === 0);
+            // Mese sopra e Anno sotto
+            document.getElementById('monthHeader').innerHTML = `${names[m]} <span class="year">${y}</span>`;
 
-                const start = new Date(y, m, 1);
-                let gap = (start.getDay() === 0) ? 6 : start.getDay() - 1;
-                const cursor = new Date(y, m, 1 - gap);
-                container.innerHTML = '';
-                const holidays = getHolidays(y);
-                const now = new Date();
-                const todayStr = getDateString(now);
-                scheduleCalendarRefresh(now);
+            document.getElementById('prevBtn').disabled = (y === 2026 && m === 0);
 
-                for (let i = 0; i < 42; i++) {
-                    const iterDate = new Date(cursor);
-                    const dStr = getDateString(iterDate);
-                    const dayOfWeek = iterDate.getDay(); 
-                    const hName = (iterDate.getFullYear() === y ? holidays : getHolidays(iterDate.getFullYear()))[dStr];
-                    const userEv = dayEvents[dStr];
-                    
-                    const dayEl = document.createElement('button');
-                    dayEl.type = 'button';
-                    dayEl.disabled = iterDate.getMonth() !== m;
-                    dayEl.className = 'day';
-                    if (iterDate.getMonth() !== m) dayEl.classList.add('other-month');
-                    if (dStr === todayStr && !dayEl.disabled) {
-                        dayEl.classList.add('is-today');
-                        dayEl.setAttribute('aria-current','date');
-                    }
+            const start = new Date(y, m, 1);
+            let gap = (start.getDay() === 0) ? 6 : start.getDay() - 1;
+            const cursor = new Date(y, m, 1 - gap);
+            container.innerHTML = '';
+            const holidays = getHolidays(y);
+            const now = new Date();
+            const todayStr = getDateString(now);
+            scheduleCalendarRefresh(now);
 
-                    if (hName && !userEv?.color) {
-                        dayEl.classList.add('holiday-yellow');
-                    } 
-                    else if (iterDate.getMonth() === m && !userEv?.color) {
-                        if ([1, 5, 6, 0].includes(dayOfWeek)) dayEl.classList.add('fixed-day-bg');
-                        if (dayOfWeek === 4) dayEl.classList.add('fixed-day-half');
-                    }
+            for (let i = 0; i < 42; i++) {
+                const iterDate = new Date(cursor);
+                const dStr = getDateString(iterDate);
+                const dayOfWeek = iterDate.getDay();
+                const hName = (iterDate.getFullYear() === y ? holidays : getHolidays(iterDate.getFullYear()))[dStr];
+                const userEv = dayEvents[dStr];
 
-                    const color = userEv?.color;
-                    const label = dayLabel(userEv, hName);
-                    if (color && Object.hasOwn(colors, color) && color !== 'none') {
-                        dayEl.classList.add(color === 'yellow' ? 'manual-yellow' : color);
-
-                    }
-                    if (userEv?.details) dayEl.classList.add('has-details');
-                    const number = document.createElement('span');
-                    number.className = 'day-number';
-                    number.textContent = iterDate.getDate();
-                    const text = document.createElement('span');
-                    text.className = 'day-note';
-                    text.textContent = label;
-                    if(color==='blue' && !dayEl.disabled) addSea(dayEl,i%7);
-                    if(color==='red' && !dayEl.disabled) addFlame(dayEl,i);
-                    if((color==='green' || color==='mint') && !dayEl.disabled) addCottage(dayEl,i);
-                    const people = birthdays.filter(b=>b.date===dStr.slice(5));
-                    if (people.length && !dayEl.disabled) {
-                        dayEl.classList.add('has-bday');
-                        if (dStr === todayStr && now.getHours() < 23) dayEl.classList.add('birthday-now');
-                        dayEl.append(bIcon());
-                    }
-                    dayEl.append(number, text);
-                    dayEl.setAttribute('aria-label', [iterDate.toLocaleDateString('it-IT', {dateStyle:'long'}),
-                        label, colors[color]?.[0], people.length && 'Compleanno di '+people.map(b=>b.name).join(' e '), userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
-                    if (iterDate.getMonth() === m) dayEl.onclick = () => { playBip(); openModal(iterDate, hName); };
-                    container.appendChild(dayEl);
-                    cursor.setDate(cursor.getDate() + 1);
+                const dayEl = document.createElement('button');
+                dayEl.type = 'button';
+                dayEl.disabled = iterDate.getMonth() !== m;
+                dayEl.className = 'day';
+                if (iterDate.getMonth() !== m) dayEl.classList.add('other-month');
+                if (dStr === todayStr && !dayEl.disabled) {
+                    dayEl.classList.add('is-today');
+                    dayEl.setAttribute('aria-current','date');
                 }
-                drawRecap(y,m,names[m],holidays,todayStr);
-                container.classList.remove('fading'); // Fine fade out
-            };
-            if (immediate) draw();
-            else renderTimer = setTimeout(draw,120);
+
+                if (hName && !userEv?.color) {
+                    dayEl.classList.add('holiday-yellow');
+                }
+                else if (iterDate.getMonth() === m && !userEv?.color) {
+                    if ([1, 5, 6, 0].includes(dayOfWeek)) dayEl.classList.add('fixed-day-bg');
+                    if (dayOfWeek === 4) dayEl.classList.add('fixed-day-half');
+                }
+
+                const color = userEv?.color;
+                const label = dayLabel(userEv, hName);
+                if (color && Object.hasOwn(colors, color) && color !== 'none') {
+                    dayEl.classList.add(color === 'yellow' ? 'manual-yellow' : color);
+
+                }
+                if (userEv?.details) dayEl.classList.add('has-details');
+                const number = document.createElement('span');
+                number.className = 'day-number';
+                number.textContent = iterDate.getDate();
+                const text = document.createElement('span');
+                text.className = 'day-note';
+                text.textContent = label;
+                if(color==='blue' && !dayEl.disabled) addSea(dayEl,i%7);
+                if(color==='red' && !dayEl.disabled) addFlame(dayEl,i);
+                if((color==='green' || color==='mint') && !dayEl.disabled) addCottage(dayEl,i);
+                const people = birthdays.filter(b=>b.date===dStr.slice(5));
+                if (people.length && !dayEl.disabled) {
+                    dayEl.classList.add('has-bday');
+                    if (dStr === todayStr && now.getHours() < 23) dayEl.classList.add('birthday-now');
+                    dayEl.append(bIcon());
+                }
+                dayEl.append(number, text);
+                dayEl.setAttribute('aria-label', [iterDate.toLocaleDateString('it-IT', {dateStyle:'long'}),
+                    label, colors[color]?.[0], people.length && 'Compleanno di '+people.map(b=>b.name).join(' e '), userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
+                if (iterDate.getMonth() === m) dayEl.onclick = () => { playBip(); openModal(iterDate, hName); };
+                container.appendChild(dayEl);
+                // Only the active month's dates enter, in calendar order.
+                if (assemble && !dayEl.disabled && dayEl.animate) {
+                    dayEl.animate([
+                        {opacity:0,transform:'translateY(6px) scale(.91)'},
+                        {opacity:1,transform:'translateY(0) scale(1)'}
+                    ], {
+                        duration:160,delay:(iterDate.getDate()-1)*9,
+                        easing:'cubic-bezier(.18,.76,.32,1)',fill:'backwards'
+                    });
+                }
+                cursor.setDate(cursor.getDate() + 1);
+            }
+            drawRecap(y,m,names[m],holidays,todayStr,monthChanged);
         }
 
 function addCottage(button,index){
@@ -1117,14 +1139,14 @@ function addSea(button,column){
         function goToday(){
             const now = new Date();
             currentDate = new Date(now.getFullYear(),now.getMonth(),1);
-            renderCalendar(true);
+            renderCalendar();
             const today = byId('daysContainer').querySelector('[aria-current="date"]');
             if (today) today.scrollIntoView({block:'nearest'});
         }
         byId('todayBtn').onclick = () => {playBip();goToday()};
         function resumeCalendar(){
             if(document.hidden) { clearTimeout(birthdayTimer); return; }
-            if(document.querySelector('dialog[open]')) renderCalendar(true);
+            if(document.querySelector('dialog[open]')) renderCalendar();
             else goToday();
         }
         document.addEventListener('visibilitychange', resumeCalendar);
@@ -1525,7 +1547,7 @@ function addSea(button,column){
                     else if (!snapshot.metadata.fromCache && sameEntry(dayEvents[doc.id], remote)) pending.delete(doc.id);
                 });
                 backupCloudState = snapshot.metadata.fromCache ? 'cached' : 'loaded';
-                renderCalendar(true);
+                renderCalendar();
                 // Non sovrascrivere il cloud all'avvio o dopo un ripristino offline.
                 if (storageOK) updateSyncStatus();
             } catch { backupCloudState = 'unavailable'; }
