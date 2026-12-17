@@ -184,7 +184,9 @@ button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:1px}
 .today-btn{background:#086be1}
 button:active{filter:brightness(.77)}
 .weather{margin:0 12px;flex:none;border-top:1px solid #2c2c2e}
-.gap{height:16px;flex-shrink:0}
+.gap{--base-gap:16px;height:var(--base-gap);flex-shrink:0}
+/* Use only spare vertical space on phones, without shrinking calendar cells. */
+@media(max-width:559px){.gap{flex-grow:1;max-height:calc(var(--base-gap) + 30px)}}
 .wxhead{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 10px}
 .city{display:flex;align-items:center;gap:7px;letter-spacing:-.4px;font-size:21px}
 #detail{font-size:14px;line-height:1.28;margin-top:3px;color:#b7b7bf}
@@ -207,7 +209,7 @@ button:active{filter:brightness(.77)}
 @media(max-width:365px){#forecast{gap:4px}.wx strong{font-size:17px}.wx .min{font-size:14px}.wx .name{font-size:12px}.city{font-size:19px}#detail{font-size:13px}}
 @media(max-height:763px){
  .header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
- .gap{height:9px}.wxhead{min-height:55px;padding:5px 0 6px}.wx{height:94px;padding:5px 0}.wx svg{width:26px;height:26px}
+ .gap{--base-gap:9px}.wxhead{min-height:55px;padding:5px 0 6px}.wx{height:94px;padding:5px 0}.wx svg{width:26px;height:26px}
 }
 #opts{max-width:480px;background:#17171b;padding:12px 17px max(22px,env(safe-area-inset-bottom))}
 #opts::backdrop{background:#0009;backdrop-filter:blur(3px)}
