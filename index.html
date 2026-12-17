@@ -493,7 +493,17 @@ body:has(dialog[open]) .recapCottage .smoke,body:has(dialog[open]) .thermoLevel{
 #opts .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 #opts .toggles button{min-height:46px;margin:0;padding:8px 3px;font-size:14px;line-height:1.2}
 #opts #backupStatus,#opts #syncStatus{font-size:13px;margin-top:6px}
-#opts .search input{padding:10px}
+#opts .search input{padding:12px;min-height:48px;font:17px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;appearance:none;-webkit-appearance:none;color:#fff;-webkit-text-fill-color:#fff;caret-color:#fff;user-select:text;-webkit-user-select:text}
+#opts .search input::placeholder{color:#a7a7b0;-webkit-text-fill-color:#a7a7b0}
+#opts .search input:focus{outline:2px solid #6b9de0;outline-offset:1px}
+#opts .search button{min-height:48px;flex:none}
+#opts #searchCity[hidden]{display:none}
+/* Dedicated city search: keep the actual input above the iOS keyboard. */
+#opts.city-searching{bottom:var(--city-keyboard,0px);max-height:min(calc(100dvh - env(safe-area-inset-top) - 8px),var(--city-visible,95vh));overscroll-behavior:contain}
+#opts.city-searching .commands,#opts.city-searching fieldset,#opts.city-searching #syncStatus,#opts.city-searching #backupStatus,#opts.city-searching .wxfoot,#opts.city-searching .toggles{display:none}
+#opts.city-searching #optsTitle{font-size:19px}
+#opts.city-searching #info{margin:12px 0 0}
+#opts.city-searching #results button{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 @media(max-height:700px){
  #opts{padding:6px 14px max(9px,env(safe-area-inset-bottom))}
  #opts .sheet-top{margin-bottom:3px}
@@ -668,7 +678,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 <label><input name="location" type="radio" value="manual">Scegli una località</label>
 </fieldset>
 <form id="searchCity" hidden>
-<div class="search"><input type="search" id="query" placeholder="Es. Lecce" aria-label="Città" required minlength="2" maxlength="80"><button>Cerca</button></div>
+<div class="search"><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false" id="query" placeholder="Es. Lecce" aria-label="Città" required minlength="2" maxlength="80"><button type="submit">Cerca</button></div>
 <div id="results"></div>
 </form>
 <p id="info" role="status"></p>
@@ -1923,15 +1933,44 @@ let generation=0,searchId=0,lastAttempt=0,forecast=[],timezone='Europe/Rome';
  let selectedForecastDate=null;
 const week=byId('forecast'),detail=byId('detail'),refresh=byId('refresh'),stamp=byId('stamp');
 function today(zone=timezone){return new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(new Date())}
+let citySearching=false;
+function fitCitySearch(){
+ const v=window.visualViewport;
+ if(!citySearching||!opts.open||!v||v.scale!==1)return;
+ opts.style.setProperty('--city-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');
+ opts.style.setProperty('--city-visible',Math.max(0,v.height-8)+'px');
+}
+window.visualViewport?.addEventListener('resize',fitCitySearch);
+window.visualViewport?.addEventListener('scroll',fitCitySearch);
 function setMode(mode){
+ citySearching=false;
+ opts.classList.toggle('city-searching',false);
+ byId('optsTitle').textContent='Opzioni';
+ byId('closeOpt').setAttribute('aria-label','Chiudi opzioni');
  radios.forEach(el=>el.checked=el.value===mode);
- form.hidden=mode!=='manual';
+ form.hidden=true;
  results.replaceChildren();searchId++;
  info.textContent='Località attiva · '+place.textContent;
 }
+function beginCitySearch(){
+ if(citySearching)return;
+ citySearching=true;
+ opts.classList.toggle('city-searching',true);
+ byId('optsTitle').textContent='Scegli una località';
+ byId('closeOpt').setAttribute('aria-label','Torna alle opzioni');
+ form.hidden=false;results.replaceChildren();searchId++;
+ query.value=location.mode==='manual'?location.name:'';
+ info.textContent='Inserisci il nome della città.';
+ opts.scrollTop=0;
+ fitCitySearch();
+ query.focus();
+}
+function leaveCitySearch(){
+ query.blur?.();setMode(location.mode);opts.scrollTop=0;
+}
 opt.onclick=()=>{playBip();setMode(location.mode);opts.showModal();opts.scrollTop=0;opt.setAttribute('aria-expanded','true')};
-opts.onclose=()=>{opt.setAttribute('aria-expanded','false');searchId++};
-byId('closeOpt').onclick=()=>{playBip();opts.close()};
+opts.onclose=()=>{opt.setAttribute('aria-expanded','false');setMode(location.mode)};
+byId('closeOpt').onclick=()=>{playBip();if(citySearching)leaveCitySearch();else opts.close()};
 opts.onclick=e=>{if(e.target===opts&&e.clientY<opts.getBoundingClientRect().top)opts.close()};
 function choose(p){
  if(JSON.stringify(p)!==JSON.stringify(location))selectedForecastDate=null;
@@ -1940,10 +1979,13 @@ function choose(p){
  opts.close();update();
  if(!ok)alert('Località attiva solo per questa sessione. Memoria non disponibile.');
 }
-radios.forEach(el=>el.onchange=()=>{
- setMode(el.value);
- if(el.value==='manual'){query.focus();query.select()}
- else choose(el.value==='auto'?{mode:'auto',name:'Posizione attuale'}:home);
+radios.forEach(el=>{
+ el.onchange=()=>{
+  if(el.value==='manual')beginCitySearch();
+  else choose(el.value==='auto'?{mode:'auto',name:'Posizione attuale'}:home);
+ };
+ // A previously selected manual radio does not emit change when tapped again.
+ if(el.value==='manual')el.onclick=beginCitySearch;
 });
 async function getJSON(url){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
@@ -1953,12 +1995,13 @@ async function getJSON(url){
   return await res.json();
  }finally{clearTimeout(timer)}
 }
-query.oninput=()=>{searchId++;results.replaceChildren();info.textContent='Località attiva · '+place.textContent};
+query.oninput=()=>{searchId++;results.replaceChildren();info.textContent=query.value.trim()?'Premi Cerca per trovare la località.':'Inserisci il nome della città.'};
 form.onsubmit=async e=>{
  e.preventDefault();
  const name=query.value.trim(),id=++searchId;
  results.replaceChildren();
  if(name.length<2){info.textContent='Inserisci almeno due lettere.';return}
+ query.blur?.();
  info.textContent='Ricerca in corso…';
  try{
   const data=await getJSON('https://geocoding-api.open-meteo.com/v1/search?language=it&count=6&name='+encodeURIComponent(name));
