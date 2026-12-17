@@ -175,7 +175,83 @@
             .day-note { bottom: 1px; }
             .day[data-symbol]::before { font-size: 9px; }
         }
-    </style>
+    :root{--text-secondary:#b9bac1}
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.container{max-width:480px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.header{padding:clamp(12px,2.4vh,24px) 15px}
+.calendar-wrapper{padding-bottom:0;flex:0 0 auto}
+.days{grid-auto-rows:clamp(45px, calc((min(100dvh,875px) - 438px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),84px)}
+.day{aspect-ratio:auto}
+.day-number{font-size:clamp(17px,5.1vw,22px)}
+.day-note{font-size:clamp(7px,2vw,9px)}
+.weekday{font-size:12px}
+.other-month:disabled{opacity:.29}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:1px}
+.day.is-today{outline-offset:0}
+.today-btn{background:#086be1}
+button:active{filter:brightness(.77)}
+.weather{isolation:isolate;position:relative;overflow:hidden;border-radius:21px;border:1px solid #394b67;background:linear-gradient(180deg,#244367,#152a47 45%,#101f36 100%);margin:auto 12px 0;flex:none}
+.gap{height:14px;flex-shrink:0}
+.scene{position:absolute;top:0;width:100%;height:90px;z-index:-1;pointer-events:none}
+.wxhead{height:76px;padding:0 12px 0 15px;display:flex;justify-content:space-between;align-items:center}
+.city{display:flex;align-items:center;gap:6px;letter-spacing:-.4px;font-size:21px;text-shadow:0 1px 5px #0f2443}
+#period{font-size:14px;font-weight:500;display:block;margin-top:3px;color:#e3efff}
+#opt{height:44px;background:#0e213bde;display:flex;align-items:center;gap:6px;border-color:#aec6ea88;border-radius:14px;padding:0 12px;font-size:14px;letter-spacing:.5px}
+#opt[aria-expanded=true]{background:#2564af}
+#forecast{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 5px}
+.wx{background:none;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px;padding:8px 0;font:inherit;font-weight:600;min-width:0}
+.wx[aria-pressed=true]{background:#ffffff16;border:1px solid #accff9}
+.wx .name{font-size:13px;font-weight:600;color:#f1f6ff}
+.wx svg{width:min(8.7vw,37px);height:35px;margin:2px 0}
+.wx strong{font-size:18px;line-height:1.05;font-variant-numeric:tabular-nums}
+.wx .min{font-size:15px;color:#adcaf1;font-weight:500}
+.wxfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff24;margin:9px 13px 0;gap:6px;min-height:44px}
+#detail{font-size:14px;line-height:1.3;padding:6px 0}
+#refresh{min-height:44px;color:#cae2ff;background:none;display:flex;align-items:center;gap:5px;border:none;font-size:12px;font-weight:500;white-space:nowrap}
+#opts{max-width:480px;background:#17171b;padding:12px 17px max(22px,env(safe-area-inset-bottom))}
+#opts::backdrop{background:#0009;backdrop-filter:blur(3px)}
+#opts h2{font-size:24px}
+#opts:before{display:block;content:'';margin:-2px auto 8px;width:38px;height:4px;border-radius:3px;background:#696971}
+.commands{background:#26262a;border-radius:17px;padding:0 15px}
+.commands button{background:transparent;display:flex;align-items:center;gap:13px;text-align:left;width:100%;border:0;border-radius:0;font:600 16px/1.3 -apple-system,Arial,sans-serif;padding:17px 0}
+.commands button+button{border-top:1px solid #424248}
+.commands svg{color:#7cbaff;flex:none}
+.commands small{display:block;font-size:13px;color:#c2c2cb;font-weight:400;margin-top:3px}
+#info{margin:14px 3px 0;font-size:14px;color:#d0d5df;line-height:1.45}
+#opts a{color:#91c7ff}
+#opts .source{margin:10px 3px 0;color:#a6acb7;font-size:12px}
+@media(max-height:763px){
+.header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
+.days{grid-auto-rows:clamp(44px,calc((100dvh - 351px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),68px);gap:4px}
+.day-number{font-size:17px}.day-note{bottom:1px}.day[data-symbol]::before{font-size:9px}
+.wxhead{height:64px}.scene{height:75px}.wx{gap:1px;padding:4px 0}.wx svg{height:28px}.wxfoot{margin-top:5px}
+.gap{height:9px}
+}
+@media(max-width:365px){.wx .name{font-size:12px}#detail{font-size:13px}.wxfoot{margin-inline:9px}.wx strong{font-size:16px}.wx .min{font-size:14px}}
+@media(min-width:560px){body{background:#101115}.container{background:black;padding-inline:5px;border-inline:1px solid #262628;height:min(100dvh,875px);margin:max(0px,calc((100dvh - 875px)/2)) auto}dialog[open]{bottom:max(0px,calc((100dvh - 875px)/2));max-width:480px}}
+#opts fieldset{margin-top:19px;border:0}
+#opts legend{font-size:18px;font-weight:700;margin-bottom:8px}
+#opts fieldset label{display:flex;align-items:center;gap:10px;font-size:16px;min-height:46px;cursor:pointer}
+#opts input[type=radio]{width:21px;height:21px;accent-color:#559dfb}
+#opts small{font-size:13px;color:#c2c2cb}
+#opts .source{line-height:1.45}
+.search{display:flex;gap:8px;margin-top:8px}
+.search input{min-width:0;flex:1;background:#29292f;color:white;font-size:16px;user-select:text;-webkit-user-select:text;border:1px solid #676773;border-radius:12px;padding:12px}
+.search button{background:#086be1;padding:0 16px;font-size:16px}
+#results button{display:block;width:100%;margin-top:6px;min-height:44px;text-align:left;padding:10px;font-size:15px}
+#retrySync:not([hidden]){margin:0}
+#retrySync:disabled{color:#c1c2ca}
+#opts #syncStatus,#opts #backupStatus{font-size:14px}
+#opt{flex:none}
+.wxhead>div{min-width:0}
+.city svg{flex:none}
+#place{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#stamp{display:block;font-size:12px;color:#d0e3ff;line-height:1.4;padding:0 13px 10px}
+#stamp:empty{display:none}
+.weather.away .scene{display:none}
+@media(min-height:764px){.days{grid-auto-rows:clamp(44px,calc((min(100dvh,875px) - 466px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),84px)}}
+@media(max-height:763px){.days{grid-auto-rows:clamp(44px,calc((100dvh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),68px)}}
+</style>
 </head>
 <body>
     <div class="container">
@@ -194,28 +270,59 @@
                 <div class="weekday">DOM</div>
             </div>
             <div id="daysContainer" class="days"></div>
-            <div class="backup">
-                <button type="button" id="backupBtn">
-                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
-                    </svg>
-                    Esporta backup
-                </button>
-                <button type="button" id="restoreBtn">
-                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4"/>
-                    </svg>
-                    Ripristina
-                </button>
-                <input type="file" id="backupFile" accept=".json,application/json" hidden>
-                <p id="syncStatus" role="status"></p>
-                <button type="button" id="retrySync" hidden>Sincronizza date in sospeso</button>
-                <p id="backupStatus" role="status"></p>
             </div>
-        </div>
-    </div>
-
-    <dialog id="modal" aria-labelledby="modalDate">
+<div class="gap"></div>
+<section class="weather" aria-labelledby="wxTitle">
+<svg class="scene" viewBox="0 0 380 90" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#305789"/><stop offset=".62" stop-color="#c59fa0"/><stop offset="1" stop-color="#152a47"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#182e51"/><stop offset=".3" stop-color="#1b365bdf"/><stop offset=".55" stop-color="#20395800"/></linearGradient>
+<linearGradient id="land" x2="0" y2="1"><stop stop-color="#10213a"/><stop offset="1" stop-color="#152a47"/></linearGradient>
+</defs>
+<rect width="380" height="90" fill="url(#sky)"/>
+<circle cx="200" cy="43" r="13" fill="#ffe1a3"/>
+<path d="M0 50L120 38L135 42L164 25L179 39L185 36L202 49L218 42L233 45L260 30L292 46L316 39L352 52L380 29V90H0" fill="#657998"/>
+<path d="M138 40L164 25L179 39L168 34L165 36L160 32L153 37L152 35ZM240 41L260 30L281 41L265 36L262 38L257 34Z" fill="#e2deea"/>
+<path d="M0 45L130 49L155 43L190 55L210 49L234 53L250 48L265 50L310 36L380 50V90H0" fill="#384d70"/>
+<path d="M0 54H140V58H162V53H170V57H179V61H195V55H201V59H212V54H225V59H240V54H262V61H280V55H295V60H326V53H348V50H380V90H0Z" fill="#273d5e"/>
+<path d="M0 59H154V63H174V59H181V62H190V64H207V59H212V56H217V59H228V62H235V57H242V61H249V56H247Q256 51 257 34H256V31H258V25H257L259 22L260 5L261 22L263 25H262V31H264V34H263Q264 51 273 56H271V62H280V59H291V62H312V58H340V54H380V90H0" fill="url(#land)"/>
+<path d="M253 57h2m2 0h2m2 0h2m2 0h2M216 61h2m3 0h2m-46 2h2m107 0h3" stroke="#efbd8f"/>
+<rect width="380" height="72" fill="url(#shade)"/>
+<path fill="#152a47" d="M0 70H380V90H0Z"/>
+</svg>
+<div class="wxhead">
+<div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><span id="period">Meteo · 7 giorni</span></div>
+<button id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
+</div>
+<div id="forecast" role="group" aria-label="Meteo per sette giorni"></div>
+<div class="wxfoot"><div id="detail" aria-live="polite"></div><button id="refresh" aria-label="Aggiorna il meteo da Open-Meteo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10A9 9 0 1 0 20 16M21 4V10H15"/></svg><span id="updated">Aggiorna</span></button></div>
+<span id="stamp"></span></section>
+</div>
+<dialog id="opts" aria-labelledby="optsTitle">
+<div class="sheet-top"><h2 id="optsTitle">Opzioni</h2><button class="close-btn" aria-label="Chiudi opzioni" id="closeOpt">×</button></div>
+<div class="commands">
+<button id="backupBtn"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Esporta backup<small>Salva una copia delle date e delle note</small></span></button>
+<button id="restoreBtn"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4"/></svg><span>Ripristina<small>Recupera i dati da un backup</small></span></button>
+<button id="retrySync"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6m-6 5a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></svg><span>Sincronizza date in sospeso<small id="pending">Verifica in corso</small></span></button>
+</div>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
+<p id="syncStatus" role="status"></p>
+<p id="backupStatus" role="status"></p>
+<fieldset>
+<legend>Località meteo</legend>
+<label><input name="location" type="radio" value="torino" checked>Torino <small>Predefinita</small></label>
+<label><input name="location" type="radio" value="auto">Posizione automatica</label>
+<label><input name="location" type="radio" value="manual">Scegli una località</label>
+</fieldset>
+<form id="searchCity" hidden>
+<div class="search"><input type="search" id="query" placeholder="Es. Lecce" aria-label="Città" required minlength="2" maxlength="80"><button>Cerca</button></div>
+<div id="results"></div>
+</form>
+<p id="info" role="status"></p>
+<p class="source">In modalità automatica il dispositivo invia a Open-Meteo solo le coordinate arrotondate a due decimali per il meteo. La ricerca manuale invia il nome cercato.</p>
+<p class="source">Previsioni e ricerca · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Località da GeoNames</p>
+</dialog>
+<dialog id="modal" aria-labelledby="modalDate">
         <div class="sheet-top">
             <h2 id="modalDate">Data</h2>
             <button type="button" class="close-btn" aria-label="Chiudi" onclick="closeModal()">×</button>
@@ -243,9 +350,9 @@
         </div>
     </dialog>
 
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
     <script>
         const firebaseConfig = {
@@ -263,7 +370,7 @@
             blue: ['Azzurro', '◆'], white: ['Bianco', '★'], none: ['Automatico', '∅']
         };
         let db, currentUser, dayEvents = {};
-        let currentDate = new Date(2026, 0, 1);
+        let currentDate = new Date(); currentDate.setDate(1);
         let selectedDate = null, selectedColor = 'none';
 
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -372,7 +479,7 @@
         };
         document.getElementById('nextBtn').onclick = () => { currentDate.setMonth(currentDate.getMonth()+1); playBip(); renderCalendar(); };
         document.getElementById('todayBtn').onclick = () => { 
-            let realToday = new Date();
+            let realToday = new Date(); realToday.setDate(1);
             currentDate = (realToday < new Date(2026, 0, 1)) ? new Date(2026, 0, 1) : realToday;
             playBip(); renderCalendar(); 
         };
@@ -662,7 +769,9 @@
             syncDates(todo);
         };
         function updateSyncStatus() {
-            retrySync.hidden = !pending.size || syncing > 0 || backupCloudState !== 'loaded';
+            retrySync.disabled = !pending.size || syncing > 0 || backupCloudState !== 'loaded';
+            byId('pending').textContent = syncing ? 'Sincronizzazione in corso…' : !pending.size ? 'Nessuna data in sospeso' :
+                pending.size + (pending.size===1?' data in attesa':' date in attesa') + (backupCloudState==='loaded'?'':' · Riapri online per sincronizzare');
             syncStatus.textContent = pending.size
                 ? 'Date salvate sul dispositivo in attesa di sincronizzazione: ' + pending.size + '.' : '';
         }
@@ -754,7 +863,173 @@
             updateSyncStatus();
         } catch { syncStatus.textContent = 'Archivio locale non leggibile. Salvataggio sospeso.'; }
         renderCalendar();
-        loadCloud();
+        window.addEventListener('DOMContentLoaded', loadCloud, {once:true});
     </script>
+<script>
+(()=>{
+const opt=byId('opt'),opts=byId('opts'),info=byId('info');
+const radios=Array.from(opts.querySelectorAll('input[name=location]'));
+const form=byId('searchCity'),query=byId('query'),results=byId('results');
+const prefKey='planner_weather_v1',cacheKey='planner_forecast_v1';
+const home={mode:'torino',name:'Torino',lat:45.0703,lon:7.6869};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+function store(k,value){try{localStorage.setItem(k,JSON.stringify(value));return true}catch{return false}}
+const valid=p=>p&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
+const saved=read(prefKey);
+let location=saved?.mode==='manual'&&valid(saved)?saved:saved?.mode==='auto'?{mode:'auto',name:'Posizione attuale'}:home;
+let generation=0,searchId=0,lastAttempt=0,forecast=[],timezone='Europe/Rome';
+const week=byId('forecast'),detail=byId('detail'),refresh=byId('refresh'),stamp=byId('stamp');
+function today(zone=timezone){return new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(new Date())}
+function setMode(mode){
+ radios.forEach(el=>el.checked=el.value===mode);
+ form.hidden=mode!=='manual';
+ results.replaceChildren();searchId++;
+ info.textContent='Località attiva · '+location.name;
+}
+opt.onclick=()=>{setMode(location.mode);opts.showModal();opts.scrollTop=0;opt.setAttribute('aria-expanded','true')};
+opts.onclose=()=>{opt.setAttribute('aria-expanded','false');searchId++};
+byId('closeOpt').onclick=()=>opts.close();
+opts.onclick=e=>{if(e.target===opts&&e.clientY<opts.getBoundingClientRect().top)opts.close()};
+function choose(p){
+ location=p;
+ const ok=store(prefKey,p);
+ opts.close();update();
+ if(!ok)alert('Località attiva solo per questa sessione. Memoria non disponibile.');
+}
+radios.forEach(el=>el.onchange=()=>{
+ setMode(el.value);
+ if(el.value==='manual'){query.focus();query.select()}
+ else choose(el.value==='auto'?{mode:'auto',name:'Posizione attuale'}:home);
+});
+async function getJSON(url){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const res=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  if(!res.ok)throw Error();
+  return await res.json();
+ }finally{clearTimeout(timer)}
+}
+query.oninput=()=>{searchId++;results.replaceChildren();info.textContent='Località attiva · '+location.name};
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const name=query.value.trim(),id=++searchId;
+ results.replaceChildren();
+ if(name.length<2){info.textContent='Inserisci almeno due lettere.';return}
+ info.textContent='Ricerca in corso…';
+ try{
+  const data=await getJSON('https://geocoding-api.open-meteo.com/v1/search?language=it&count=6&name='+encodeURIComponent(name));
+  if(id!==searchId)return;
+  for(const city of data.results||[]){
+   const p={mode:'manual',name:city.name,lat:city.latitude,lon:city.longitude};
+   if(!valid(p))continue;
+   const b=document.createElement('button');b.type='button';
+   b.textContent=[p.name,city.admin1,city.country].filter(Boolean).join(' · ');
+   b.onclick=()=>choose(p);results.append(b);
+  }
+  info.textContent=results.childElementCount?'Tocca una località per confermare.':'Nessun risultato. Prova con un altro nome.';
+ }catch{if(id===searchId)info.textContent='Ricerca non disponibile. Riprova.'}
+};
+function position(){
+ return new Promise((resolve,reject)=>{
+  const fail=()=>reject(Error('gps'));
+  if(!navigator.geolocation)return fail();
+  navigator.geolocation.getCurrentPosition(({coords})=>resolve({lat:+coords.latitude.toFixed(2),lon:+coords.longitude.toFixed(2)}),fail,{timeout:12000,maximumAge:300000,enableHighAccuracy:false});
+ });
+}
+if ('serviceWorker' in navigator && window.isSecureContext) {
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+}
+const sun='<g fill="#ffce50" stroke="#ffce50" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="19" r="7.5"/><path d="M20 3v4m0 24v4M4 19h4m24 0h4M9 8l3 3m16 16 3 3M9 30l3-3m16-16 3-3"/></g>';
+const cloud='<path d="M10 28a7.6 7.6 0 0 1-.3-15.2A10.7 10.7 0 0 1 30 16a6.1 6.1 0 1 1 1 12Z" fill="#eaf4ff"/>';
+function symbol(c){
+ let shape=sun,word='Sereno';
+ if(c===1||c===2){word=c===1?'Quasi sereno':'Poco nuvoloso';shape='<g transform="translate(-1 -2) scale(.8)">'+sun+'</g><g transform="translate(6 9) scale(.88)">'+cloud+'</g>'}
+ else if(c===3){word='Nuvoloso';shape='<g transform="translate(1 2) scale(.8)" opacity=".6">'+cloud+'</g><g transform="translate(0 5)">'+cloud+'</g>'}
+ else if(c>3){
+ shape='<g transform="translate(0 -4)">'+cloud+'</g>';
+ if(c<50){word='Nebbia';shape+='<path stroke="#bce0fc" stroke-width="2.6" d="M4 29h32M10 35h21"/>'}
+ else if(c>=95){word='Temporale';shape+='<path fill="#ffd44b" d="M20 21h7l-6 7h5L13 39l5-9h-5Z"/>'}
+ else if(c>=71&&c<=77||c>=85){word='Neve';shape+='<g fill="#fff"><circle cx="12" cy="30" r="2"/><circle cx="20" cy="35" r="2"/><circle cx="28" cy="30" r="2"/></g>'}
+ else {word=c<60?'Pioviggine':c>=80?'Rovesci':c===61?'Pioggia debole':'Pioggia';shape+='<path stroke="#61caff" stroke-width="3" stroke-linecap="round" d="M12 28l-2 5m10-4-3 8m11-9-2 5"/>'}
+ }
+ return ['<svg viewBox="0 0 40 40" aria-hidden="true">'+shape+'</svg>',word];
+}
+function drawWeather(index=0){
+ week.replaceChildren();
+ const dates=forecast.map(f=>new Date(f.date+'T12:00:00'));
+ const fmt=(d,options)=>d.toLocaleDateString('it-IT',options);
+ const end=dates[6],first=dates[0];
+ byId('period').textContent=(first.getMonth()===end.getMonth()?first.getDate():fmt(first,{day:'numeric',month:'short'}))+' – '+fmt(end,{day:'numeric',month:'long'});
+ forecast.forEach(({date,code,hi,lo},i)=>{
+ const d=dates[i], [icon,description]=symbol(code);
+ const title=fmt(d,{weekday:'short'}),short=title[0].toUpperCase()+title.slice(1);
+ const name=date===today()?'Oggi':short;
+ const button=document.createElement('button');button.className='wx';
+ button.innerHTML='<span class="name">'+name+'</span>'+icon+'<strong>'+hi+'°</strong><span class="min">'+lo+'°</span>';
+ button.setAttribute('aria-label',fmt(d,{dateStyle:'full'})+', '+description+', massima '+hi+'°, minima '+lo+'°');
+ button.onclick=()=>{
+ for(const b of week.children)b.setAttribute('aria-pressed',String(b===button));
+ detail.textContent=short+' '+d.getDate()+' · '+description;
+ };
+ week.append(button);
+ });
+ week.children[index].click();
+}
+const matches=rows=>Array.isArray(rows)&&rows.length===7&&rows.every(f=>f&&/^\d{4}-\d{2}-\d{2}$/.test(f.date)&&Number.isFinite(Date.parse(f.date))&&[f.code,f.hi,f.lo].every(Number.isFinite));
+function show(data,prefix){
+ timezone=data.zone;forecast=data.rows;
+ drawWeather(Math.max(0,forecast.findIndex(f=>f.date===today())));
+ const when=new Date(data.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ stamp.textContent=prefix+' · '+when;
+}
+async function update(){
+ const id=++generation,p=location,key=JSON.stringify(p);
+ lastAttempt=Date.now();
+ byId('place').textContent=p.name;
+ byId('place').closest('.weather').classList.toggle('away',p.mode!=='torino');
+ const stored=read(cacheKey);
+ let cache=null;
+ if(stored?.key===key&&matches(stored.rows)&&Number.isFinite(stored.at)){
+  try{today(stored.zone);cache=stored}catch{}
+ }
+ week.replaceChildren();forecast=[];stamp.textContent='';
+ byId('period').textContent='Meteo · 7 giorni';
+ detail.textContent='Caricamento…';
+ if(cache)show(cache,'Ultima copia');
+ refresh.disabled=true;byId('updated').textContent='Attendi…';
+ try{
+  if(navigator.onLine===false)throw Error();
+  const {lat,lon}=p.mode==='auto'?await position():p;
+  if(id!==generation)return;
+  const data=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7');
+  if(id!==generation)return;
+  const a=data.daily;
+  const rows=a.time.map((date,i)=>({date,code:a.weather_code[i],hi:a.temperature_2m_max[i],lo:a.temperature_2m_min[i]}));
+  if(!matches(rows)||!data.timezone||rows[0].date!==today(data.timezone))throw Error();
+  for(const f of rows){f.hi=Math.round(f.hi);f.lo=Math.round(f.lo)}
+  const fresh={key,rows,at:Date.now(),zone:data.timezone};
+  show(fresh,'Open-Meteo · aggiornato');
+  store(cacheKey,fresh);
+  byId('updated').textContent='Aggiorna';
+ }catch(err){
+  if(id!==generation)return;
+  const msg=err.message==='gps'?'Posizione non disponibile. Controlla i permessi o scegli una città in OPT.':navigator.onLine===false?'Offline':'Meteo non disponibile';
+  if(cache)show(cache,msg+(p.mode==='auto'?' · Posizione precedente':' · Copia'));
+  else detail.textContent=msg;
+  byId('updated').textContent='Riprova';
+ }finally{if(id===generation)refresh.disabled=false}
+}
+refresh.onclick=update;
+window.addEventListener('online',update);
+function resume(){
+ if(!document.hidden && (Date.now()-lastAttempt>900000 || (Date.now()-lastAttempt>30000&&forecast[0]?.date!==today())))update();
+}
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',resume);
+setInterval(resume,900000);
+update();
+})();
+</script>
 </body>
 </html>
+
