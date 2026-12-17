@@ -1067,11 +1067,11 @@ dayPanel.addEventListener('wheel',event=>{
 },{passive:false});
 
 function drawRecap(year,month,title,holidays,today,monthChanged){
-    // Include dates labeled by hand before the dedicated swatch was added.
-    const total=Object.values(dayEvents).filter(ev=>ev?.color==='mint' ||
-        (typeof ev?.note==='string' && /^smart\s*\+$/i.test(ev.note.trim()))).length;
+    // Count only the dedicated SMART+ color within the displayed calendar year.
+    const prefixYear=String(year)+'-';
+    const total=Object.entries(dayEvents).filter(([date,ev])=>date.startsWith(prefixYear)&&ev?.color==='mint').length;
     byId('plusTotal').textContent=String(total);
-    byId('totalUnit').textContent=total===1?'giorno inserito':'giorni inseriti';
+    byId('totalUnit').textContent=(total===1?'giorno inserito':'giorni inseriti')+' nel '+year;
     byId('peopleMonth').textContent=title+' '+year;
     const list=byId('monthPeople'), prefix=bPad(month+1)+'-';
     const rows=[];
@@ -1204,13 +1204,13 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                     label, colors[color], people.length && 'Compleanno di '+people.map(b=>b.name).join(' e '), userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
                 if (iterDate.getMonth() === m) dayEl.onclick = () => { playBip(); openModal(iterDate, hName); };
                 container.appendChild(dayEl);
-                // Only the active month's dates enter, in calendar order.
-                if (assemble && !dayEl.disabled && dayEl.animate) {
+                // Animate all 42 visible calendar cells in their grid order.
+                if (assemble && dayEl.animate) {
                     dayEl.animate([
                         {opacity:0,transform:'translateY(6px) scale(.91)'},
-                        {opacity:1,transform:'translateY(0) scale(1)'}
+                        {opacity:dayEl.disabled ? .15 : 1,transform:'translateY(0) scale(1)'}
                     ], {
-                        duration:220,delay:(iterDate.getDate()-1)*16,
+                        duration:220,delay:i*16,
                         easing:'cubic-bezier(.18,.76,.32,1)',fill:'backwards'
                     });
                 }
@@ -1382,7 +1382,18 @@ function addSea(button,column){
             }
         }
         function deleteEntry() {
-            if (confirm('Eliminare colore, testo e note di questa giornata?')) saveEvent(true);
+            if (!selectedDate) return;
+            if (!bAvailable) {
+                alert('Archivio compleanni non leggibile. Riapri Days prima di eliminare la giornata.');
+                return;
+            }
+            const date=getDateString(selectedDate), recurringDate=date.slice(5);
+            const remaining=birthdays.filter(b=>b.date!==recurringDate);
+            const hasBirthdays=remaining.length!==birthdays.length;
+            const message='Eliminare colore, testo, note e icone di questa giornata?'+
+                (hasBirthdays?' Verranno eliminati anche i compleanni di questa data, per tutti gli anni.':'');
+            if (!confirm(message)) return;
+            if (commitDates({[date]:{color:null,note:null}},hasBirthdays?remaining:null)) closeModal();
         }
         function closeModal() { modal.close(); }
 
@@ -1623,23 +1634,44 @@ function addSea(button,column){
                 ? 'Date salvate sul dispositivo in attesa di sincronizzazione: ' + pending.size + '.' : '';
         }
 
-        function commitDates(changes) {
+        function commitDates(changes, nextBirthdays = null) {
             if (!storageOK) {
                 alert('Archivio locale non leggibile. Nessuna modifica salvata.');
                 return false;
             }
             const next = {...dayEvents, ...changes};
             const waiting = new Set([...pending, ...Object.keys(changes)]);
+            let previousBirthdays, changedBirthdays=false;
             try {
+                if(nextBirthdays!==null){
+                    nextBirthdays=checkBirthdays(nextBirthdays);
+                    if(!bAvailable||JSON.stringify(readBirthdays())!==JSON.stringify(birthdays)){
+                        alert('Archivio compleanni modificato o non leggibile. Riapri Days prima di riprovare.');
+                        return false;
+                    }
+                    previousBirthdays=localStorage.getItem(birthdayKey);
+                    localStorage.setItem(birthdayKey,JSON.stringify(nextBirthdays));
+                    changedBirthdays=true;
+                }
                 localStorage.setItem(pendingKey, JSON.stringify([...waiting]));
                 localStorage.setItem('planner_data', JSON.stringify(next));
             } catch {
                 try { localStorage.setItem(pendingKey, JSON.stringify([...pending])); } catch {}
+                if(changedBirthdays){
+                    try { localStorage.setItem(birthdayKey,previousBirthdays??'[]'); }
+                    catch { bAvailable=false; updateBirthdayCount(); alert('Impossibile ripristinare l’archivio compleanni. Riapri Days e verifica il backup.');return false; }
+                }
                 alert('Impossibile salvare sul dispositivo. Controlla lo spazio disponibile.');
                 return false;
             }
             dayEvents = next;
             pending = waiting;
+            if(changedBirthdays){
+                birthdays=nextBirthdays;
+                updateBirthdayCount();
+                if(bList.open)drawBirthdayList();
+                if(modal.open)drawBirthdayDay(getDateString(selectedDate).slice(5));
+            }
             updateSyncStatus();
             renderCalendar();
             if (currentUser && backupCloudState === 'loaded') syncDates(changes);
