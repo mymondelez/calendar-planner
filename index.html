@@ -1318,6 +1318,7 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                 cursor.setDate(cursor.getDate() + 1);
             }
             drawRecap(y,m,names[m],holidays,todayStr,monthChanged);
+            if(monthChanged)window.resetPlannerWeatherSelection?.();
         }
 
 function addCottage(button,index){
@@ -2013,6 +2014,10 @@ function drawWeather(index=0){
  });
  selectInitial?.();
 }
+window.resetPlannerWeatherSelection=()=>{
+ selectedForecastDate=null;
+ if(forecast.length)drawWeather(0);
+};
 const matches=rows=>Array.isArray(rows)&&rows.length===7&&rows.every(f=>f&&/^\d{4}-\d{2}-\d{2}$/.test(f.date)&&Number.isFinite(Date.parse(f.date))&&[f.code,f.hi,f.lo].every(Number.isFinite));
 function show(data,prefix){
  timezone=data.zone;forecast=data.rows;
