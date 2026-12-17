@@ -445,6 +445,7 @@ body:has(dialog[open]) .color-opt .ember *,body:has(dialog[open]) .color-opt .co
 .plusTotalCard{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0;min-height:109px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;padding:9px 12px;color:var(--mint)}
 .plusTotalCard.sickTotalCard{color:#fff}
 .totalHeading{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.2;font-weight:700;color:#fff;white-space:nowrap}
+.plusTotalCard:not(.sickTotalCard) .totalHeading{color:var(--mint)}
 .totalHeading svg{display:block;width:20px;height:20px;flex:none;align-self:center;overflow:visible}
 .recapCottage .smoke{opacity:0;transform-box:view-box;transform-origin:0 0}
 html:not(.stop) .recapCottage .smoke{animation:chimney 1.8s linear infinite}
@@ -453,7 +454,7 @@ html:not(.stop) .recapCottage .smoke+.smoke{animation-delay:-.9s}
 html:not(.stop) .thermoLevel{animation:thermoRise 3.2s ease-in-out infinite}
 @keyframes thermoRise{0%,100%{transform:scaleY(.2)}65%,82%{transform:scaleY(1)}}
 body:has(dialog[open]) .recapCottage .smoke,body:has(dialog[open]) .thermoLevel{animation-play-state:paused}
-.totalUnit{display:block;color:#c3c4cd;font-size:12px;line-height:1.25;font-weight:500;white-space:nowrap}
+.totalUnit{display:block;color:#c3c4cd;font-size:12px;line-height:1.25;font-weight:500;white-space:normal}
 .totalValue{font-size:clamp(29px,8.5vw,39px);letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
 @media(max-width:365px){.plusTotalCard{padding-inline:9px}.totalHeading{font-size:13px}}
 #monthPeople{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;justify-content:flex-start}
@@ -564,7 +565,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
   <div id="monthPeople"></div>
  </section>
 <section id="recap" class="panelSection" aria-labelledby="plusTitle" hidden>
-  <div class="panelHead"><h2 id="plusTitle">Riepilogo</h2><span id="totalsYear"></span></div>
+  <div class="panelHead"><h2 id="plusTitle">Riepilogo</h2></div>
   <div class="annualTotals">
     <div class="plusTotalCard">
       <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="recapCottage"><g transform="translate(4 -1.5)">
@@ -1154,9 +1155,8 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
     const sick=annualEntries.filter(([,ev])=>typeof ev?.note==='string' && /\bMUTUA\b/i.test(ev.note)).length;
     byId('plusTotal').textContent=String(total);
     byId('sickTotal').textContent=String(sick);
-    byId('totalsYear').textContent=String(year);
-    byId('totalUnit').textContent=total===1?'Giorno inserito':'Giorni inseriti';
-    byId('sickUnit').textContent=sick===1?'Giorno inserito':'Giorni inseriti';
+    byId('totalUnit').textContent='Giorni inseriti · '+year;
+    byId('sickUnit').textContent='Giorni inseriti · '+year;
     byId('peopleMonth').textContent=title+' '+year;
     const list=byId('monthPeople'), prefix=bPad(month+1)+'-';
     const rows=[];
