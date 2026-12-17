@@ -183,24 +183,32 @@ button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:1px}
 .day.is-today{outline-offset:0}
 .today-btn{background:#086be1}
 button:active{filter:brightness(.77)}
-.weather{isolation:isolate;position:relative;overflow:hidden;border-radius:21px;border:1px solid #394b67;background:linear-gradient(180deg,#244367,#152a47 45%,#101f36 100%);margin:0 12px;flex:none}
+.weather{margin:0 12px;flex:none;border-top:1px solid #2c2c2e}
 .gap{height:16px;flex-shrink:0}
-.scene{position:absolute;top:0;width:100%;height:68px;z-index:-1;pointer-events:none}
-.wxhead{height:58px;padding:0 9px 0 13px;display:flex;justify-content:space-between;align-items:center}
-.city{display:flex;align-items:center;gap:6px;letter-spacing:-.4px;font-size:18px;text-shadow:0 1px 5px #0f2443}
-#period{font-size:12px;font-weight:500;display:block;margin-top:1px;color:#e3efff}
-#opt{height:44px;background:#0e213bde;display:flex;align-items:center;gap:6px;border-color:#aec6ea88;border-radius:14px;padding:0 12px;font-size:14px;letter-spacing:.5px}
-#opt[aria-expanded=true]{background:#2564af}
-#forecast{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 5px}
-.wx{background:none;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:10px;padding:4px 0;font:inherit;font-weight:600;min-width:0}
-.wx[aria-pressed=true]{background:#ffffff16;border:1px solid #accff9}
-.wx .name{font-size:13px;font-weight:600;color:#f1f6ff}
-.wx svg{width:27px;height:26px;margin:0}
-.wx strong{font-size:16px;line-height:1.05;font-variant-numeric:tabular-nums}
-.wx .min{font-size:14px;color:#adcaf1;font-weight:500}
-.wxfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff24;margin:5px 13px 0;gap:6px;min-height:44px}
-.wxfoot>div{padding:5px 0}#detail{font-size:14px;line-height:1.25}
-#refresh{min-height:44px;color:#cae2ff;background:none;display:flex;align-items:center;gap:5px;border:none;font-size:12px;font-weight:500;white-space:nowrap}
+.wxhead{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 10px}
+.city{display:flex;align-items:center;gap:7px;letter-spacing:-.4px;font-size:21px}
+#detail{font-size:14px;line-height:1.28;margin-top:3px;color:#b7b7bf}
+#opt{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-size:14px;letter-spacing:.5px}
+#opt[aria-expanded=true]{background:#102743;border-color:#349bff}
+#forecast{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wx{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:109px;padding:7px 0;border-radius:10px;font:inherit;min-width:0;font-variant-numeric:tabular-nums}
+.wx .name{font-size:13px;font-weight:700;color:#e0e0e5}
+.wx svg{width:32px;height:32px;flex:none}
+.wx strong{font-size:20px;line-height:1.1}
+.wx .min{font-size:15px;color:#b3b3bb;font-weight:500;line-height:1.15}
+.wx[aria-pressed=true]{background:#102743;border-color:#349bff;box-shadow:inset 0 0 0 1px #349bff}
+.wx[aria-pressed=true] .name{color:#96d0ff}
+.wx[aria-pressed=true] .min{color:#bfdefd}
+#weatherWarning{font-size:13px;color:#ffda8c;line-height:1.4;margin-top:7px}
+#weatherWarning:empty{display:none}
+.wxfoot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+#refresh{min-height:44px;margin-left:auto;padding:0 12px;display:flex;align-items:center;gap:6px;color:#acd4ff;font-size:14px;white-space:nowrap}
+#refresh:disabled{opacity:.65}
+@media(max-width:365px){#forecast{gap:4px}.wx strong{font-size:17px}.wx .min{font-size:14px}.wx .name{font-size:12px}.city{font-size:19px}#detail{font-size:13px}}
+@media(max-height:763px){
+ .header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
+ .gap{height:9px}.wxhead{min-height:55px;padding:5px 0 6px}.wx{height:94px;padding:5px 0}.wx svg{width:26px;height:26px}
+}
 #opts{max-width:480px;background:#17171b;padding:12px 17px max(22px,env(safe-area-inset-bottom))}
 #opts::backdrop{background:#0009;backdrop-filter:blur(3px)}
 #opts h2{font-size:24px}
@@ -213,11 +221,6 @@ button:active{filter:brightness(.77)}
 #info{margin:14px 3px 0;font-size:14px;color:#d0d5df;line-height:1.45}
 #opts a{color:#91c7ff}
 #opts .source{margin:10px 3px 0;color:#a6acb7;font-size:12px}
-@media(max-height:763px){
-  .header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
-  .gap{height:9px}.wxhead{height:52px}.scene{height:58px}.wx{padding:2px 0}.wx svg{height:23px}
-}
-@media(max-width:365px){.wx .name{font-size:12px}#detail{font-size:13px}.wxfoot{margin-inline:9px}.wx strong{font-size:16px}.wx .min{font-size:14px}}
 @media(min-width:560px){body{background:#101115}.container{background:black;padding-inline:5px;border-inline:1px solid #262628;height:min(100dvh,875px);margin:max(0px,calc((100dvh - 875px)/2)) auto}dialog[open]{bottom:max(0px,calc((100dvh - 875px)/2));max-width:480px}}
 #opts fieldset{margin-top:19px;border:0}
 #opts legend{font-size:18px;font-weight:700;margin-bottom:8px}
@@ -236,9 +239,9 @@ button:active{filter:brightness(.77)}
 .wxhead>div{min-width:0}
 .city svg{flex:none}
 #place{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-#stamp{display:block;font-size:12px;color:#d0e3ff;line-height:1.25;margin-top:2px}
+#stamp{display:block;font-size:12px;color:#b7b7bf;line-height:1.4;margin-top:2px}
 #stamp:empty{display:none}
-.weather.away .scene{display:none}
+
 
 #motion,#soundToggle{width:100%;font-size:16px;padding:12px 8px;margin-top:16px;background:#282c32;color:#b8dfff}
 html:not(.stop) .day.blue{
@@ -283,29 +286,12 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
             </div>
 <div class="gap"></div>
 <section class="weather" aria-labelledby="wxTitle">
-<svg class="scene" viewBox="0 0 380 90" preserveAspectRatio="none" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#305789"/><stop offset=".62" stop-color="#c59fa0"/><stop offset="1" stop-color="#152a47"/></linearGradient>
-<linearGradient id="shade"><stop stop-color="#182e51"/><stop offset=".3" stop-color="#1b365bdf"/><stop offset=".55" stop-color="#20395800"/></linearGradient>
-<linearGradient id="land" x2="0" y2="1"><stop stop-color="#10213a"/><stop offset="1" stop-color="#152a47"/></linearGradient>
-</defs>
-<rect width="380" height="90" fill="url(#sky)"/>
-<circle cx="200" cy="43" r="13" fill="#ffe1a3"/>
-<path d="M0 50L120 38L135 42L164 25L179 39L185 36L202 49L218 42L233 45L260 30L292 46L316 39L352 52L380 29V90H0" fill="#657998"/>
-<path d="M138 40L164 25L179 39L168 34L165 36L160 32L153 37L152 35ZM240 41L260 30L281 41L265 36L262 38L257 34Z" fill="#e2deea"/>
-<path d="M0 45L130 49L155 43L190 55L210 49L234 53L250 48L265 50L310 36L380 50V90H0" fill="#384d70"/>
-<path d="M0 54H140V58H162V53H170V57H179V61H195V55H201V59H212V54H225V59H240V54H262V61H280V55H295V60H326V53H348V50H380V90H0Z" fill="#273d5e"/>
-<path d="M0 59H154V63H174V59H181V62H190V64H207V59H212V56H217V59H228V62H235V57H242V61H249V56H247Q256 51 257 34H256V31H258V25H257L259 22L260 5L261 22L263 25H262V31H264V34H263Q264 51 273 56H271V62H280V59H291V62H312V58H340V54H380V90H0" fill="url(#land)"/>
-<path d="M253 57h2m2 0h2m2 0h2m2 0h2M216 61h2m3 0h2m-46 2h2m107 0h3" stroke="#efbd8f"/>
-<rect width="380" height="72" fill="url(#shade)"/>
-<path fill="#152a47" d="M0 70H380V90H0Z"/>
-</svg>
 <div class="wxhead">
-<div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><span id="period">Meteo · 7 giorni</span></div>
+<div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><div id="detail" aria-live="polite">Meteo · 7 giorni</div></div>
 <button id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
 </div>
 <div id="forecast" role="group" aria-label="Meteo per sette giorni"></div>
-<div class="wxfoot"><div><div id="detail" aria-live="polite"></div><span id="stamp"></span></div><button id="refresh" aria-label="Aggiorna il meteo da Open-Meteo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10A9 9 0 1 0 20 16M21 4V10H15"/></svg><span id="updated">Aggiorna</span></button></div>
+<p id="weatherWarning" role="status"></p>
 </section>
 </div>
 <dialog id="opts" aria-labelledby="optsTitle">
@@ -329,10 +315,12 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 <div id="results"></div>
 </form>
 <p id="info" role="status"></p>
+<div class="wxfoot"><span id="stamp" role="status"></span><button id="refresh" aria-label="Aggiorna il meteo da Open-Meteo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10A9 9 0 1 0 20 16M21 4V10H15"/></svg><span id="updated">Aggiorna</span></button></div>
+
 <button type="button" id="motion">Disabilita animazioni</button>
 <button type="button" id="soundToggle" aria-describedby="soundHelp">Disattiva suoni</button>
 <p id="soundHelp">Il comando vale per il bip e per le voci dei colori.</p>
-<p class="source">In modalità automatica il dispositivo invia a Open-Meteo solo le coordinate arrotondate a due decimali per il meteo. La ricerca manuale invia il nome cercato.</p>
+<p class="source">In modalità automatica le coordinate arrotondate a due decimali vengono inviate a Open-Meteo per le previsioni e a <a href="https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free" target="_blank" rel="noopener noreferrer">BigDataCloud</a> per il nome della città. BigDataCloud usa anche l’indirizzo IP per migliorare la geolocalizzazione. La ricerca manuale invia a Open-Meteo il nome cercato.</p>
 <p class="source">Previsioni e ricerca · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Località da GeoNames</p>
 </dialog>
 <dialog id="modal" aria-labelledby="modalDate">
@@ -1043,7 +1031,7 @@ function setMode(mode){
  radios.forEach(el=>el.checked=el.value===mode);
  form.hidden=mode!=='manual';
  results.replaceChildren();searchId++;
- info.textContent='Località attiva · '+location.name;
+ info.textContent='Località attiva · '+place.textContent;
 }
 opt.onclick=()=>{setMode(location.mode);opts.showModal();opts.scrollTop=0;opt.setAttribute('aria-expanded','true')};
 opts.onclose=()=>{opt.setAttribute('aria-expanded','false');searchId++};
@@ -1068,7 +1056,7 @@ async function getJSON(url){
   return await res.json();
  }finally{clearTimeout(timer)}
 }
-query.oninput=()=>{searchId++;results.replaceChildren();info.textContent='Località attiva · '+location.name};
+query.oninput=()=>{searchId++;results.replaceChildren();info.textContent='Località attiva · '+place.textContent};
 form.onsubmit=async e=>{
  e.preventDefault();
  const name=query.value.trim(),id=++searchId;
@@ -1092,7 +1080,7 @@ function position(){
  return new Promise((resolve,reject)=>{
   const fail=()=>reject(Error('gps'));
   if(!navigator.geolocation)return fail();
-  navigator.geolocation.getCurrentPosition(({coords})=>resolve({lat:+coords.latitude.toFixed(2),lon:+coords.longitude.toFixed(2)}),fail,{timeout:12000,maximumAge:300000,enableHighAccuracy:false});
+  navigator.geolocation.getCurrentPosition(({coords})=>resolve({lat:+coords.latitude.toFixed(2),lon:+coords.longitude.toFixed(2)}),fail,{timeout:12000,maximumAge:60000,enableHighAccuracy:false});
  });
 }
 if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -1117,8 +1105,6 @@ function drawWeather(index=0){
  week.replaceChildren();
  const dates=forecast.map(f=>new Date(f.date+'T12:00:00'));
  const fmt=(d,options)=>d.toLocaleDateString('it-IT',options);
- const end=dates[6],first=dates[0];
- byId('period').textContent=(first.getMonth()===end.getMonth()?first.getDate():fmt(first,{day:'numeric',month:'short'}))+' – '+fmt(end,{day:'numeric',month:'long'});
  forecast.forEach(({date,code,hi,lo},i)=>{
  const d=dates[i], [icon,description]=symbol(code);
  const title=fmt(d,{weekday:'short'}),short=title[0].toUpperCase()+title.slice(1);
@@ -1128,7 +1114,7 @@ function drawWeather(index=0){
  button.setAttribute('aria-label',fmt(d,{dateStyle:'full'})+', '+description+', massima '+hi+'°, minima '+lo+'°');
  button.onclick=()=>{
  for(const b of week.children)b.setAttribute('aria-pressed',String(b===button));
- detail.textContent=short+' '+d.getDate()+' · '+description;
+ detail.textContent=short+' '+fmt(d,{day:'numeric',month:'short'})+' · '+description;
  };
  week.append(button);
  });
@@ -1141,47 +1127,77 @@ function show(data,prefix){
  const when=new Date(data.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  stamp.textContent=prefix+' · '+when;
 }
+const place=byId('place'),warning=byId('weatherWarning');
+function displayPlace(name){
+ place.textContent=name;
+ place.title=name;
+ if(opts.open&&info.textContent?.startsWith('Località attiva · '))info.textContent='Località attiva · '+name;
+}
+// Resolve only a freshly obtained, rounded GPS fix. Never send saved or manual locations.
+async function resolveCity(lat,lon){
+ try{
+  const result=await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=it');
+  for(const name of [result.city,result.locality]){
+   if(typeof name==='string' && name.trim())return name.trim();
+  }
+ }catch{}
+ return '';
+}
 async function update(){
- const id=++generation,p=location,key=JSON.stringify(p);
+ const id=++generation,p=location,key=JSON.stringify(p),automatic=p.mode==='auto';
  lastAttempt=Date.now();
- byId('place').textContent=p.name;
- byId('place').closest('.weather').classList.toggle('away',p.mode!=='torino');
  const stored=read(cacheKey);
- let cache=null;
+ let cache=null,fresh=null,city='',failed=false;
  if(stored?.key===key&&matches(stored.rows)&&Number.isFinite(stored.at)){
   try{today(stored.zone);cache=stored}catch{}
  }
- week.replaceChildren();forecast=[];stamp.textContent='';
- byId('period').textContent='Meteo · 7 giorni';
+ week.replaceChildren();forecast=[];stamp.textContent='';warning.textContent='';
  detail.textContent='Caricamento…';
- if(cache)show(cache,'Ultima copia');
+ displayPlace(p.name);
+ if(cache){
+  show(cache,'Ultima copia');
+  if(automatic)displayPlace(cache.city||'Posizione precedente');
+  warning.textContent=automatic?'Verifica della posizione…':'Aggiornamento…';
+ }
  refresh.disabled=true;byId('updated').textContent='Attendi…';
  try{
   if(navigator.onLine===false)throw Error();
-  const {lat,lon}=p.mode==='auto'?await position():p;
+  const {lat,lon}=automatic?await position():p;
   if(id!==generation)return;
+  // Do not label a cached forecast with the new city's name.
+  if(automatic)resolveCity(lat,lon).then(name=>{
+   if(id!==generation||!name||(failed&&cache))return;
+   city=name;
+   if(fresh||!cache)displayPlace(city);
+   if(fresh){fresh.city=city;store(cacheKey,fresh)}
+  });
   const data=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7');
   if(id!==generation)return;
   const a=data.daily;
   const rows=a.time.map((date,i)=>({date,code:a.weather_code[i],hi:a.temperature_2m_max[i],lo:a.temperature_2m_min[i]}));
   if(!matches(rows)||!data.timezone||rows[0].date!==today(data.timezone))throw Error();
   for(const f of rows){f.hi=Math.round(f.hi);f.lo=Math.round(f.lo)}
-  const fresh={key,rows,at:Date.now(),zone:data.timezone};
+  fresh={key,rows,at:Date.now(),zone:data.timezone,city};
   show(fresh,'Open-Meteo');
+  displayPlace(city||p.name);
+  warning.textContent='';
   store(cacheKey,fresh);
   byId('updated').textContent='Aggiorna';
  }catch(err){
   if(id!==generation)return;
+  failed=true;
   const msg=err.message==='gps'?'Posizione non disponibile. Controlla i permessi o scegli una città in OPT.':navigator.onLine===false?'Offline':'Meteo non disponibile';
-  if(cache)show(cache,msg+(p.mode==='auto'?' · Posizione precedente':' · Copia'));
-  else detail.textContent=msg;
+  if(cache){
+   show(cache,msg+(automatic?' · Posizione precedente':' · Copia'));
+   warning.textContent=msg+' · '+(automatic?'Posizione precedente':'Ultima copia')+' · '+new Date(cache.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  }else detail.textContent=msg;
   byId('updated').textContent='Riprova';
  }finally{if(id===generation)refresh.disabled=false}
 }
 refresh.onclick=update;
 window.addEventListener('online',update);
 function resume(){
- if(!document.hidden && (Date.now()-lastAttempt>900000 || (Date.now()-lastAttempt>30000&&forecast[0]?.date!==today())))update();
+ if(!document.hidden && (Date.now()-lastAttempt>(location.mode==='auto'?60000:900000) || (Date.now()-lastAttempt>30000&&forecast[0]?.date!==today())))update();
 }
 document.addEventListener('visibilitychange',resume);
 window.addEventListener('pageshow',resume);
