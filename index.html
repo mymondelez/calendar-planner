@@ -185,10 +185,6 @@ button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:1px}
 .today-btn{background:#086be1}
 button:active{filter:brightness(.77)}
 .weather{margin:0 12px;flex:none;padding-top:1px}
-.gap{--base-gap:16px;height:var(--base-gap);flex-shrink:0;position:relative}
-.gap::before{content:"";position:absolute;inset:50% 12px auto;height:1px;background:#2c2c2e}
-/* Use only spare vertical space on phones, without shrinking calendar cells. */
-@media(max-width:559px){.gap{flex-grow:1;max-height:calc(var(--base-gap) + 30px)}}
 .wxhead{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 10px}
 .city{display:flex;align-items:center;gap:7px;letter-spacing:-.4px;font-size:21px}
 #detail{font-size:14px;line-height:1.28;margin-top:3px;color:#b7b7bf}
@@ -211,7 +207,7 @@ button:active{filter:brightness(.77)}
 @media(max-width:365px){#forecast{gap:4px}.wx strong{font-size:17px}.wx .min{font-size:14px}.wx .name{font-size:12px}.city{font-size:19px}#detail{font-size:13px}}
 @media(max-height:763px){
  .header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
- .gap{--base-gap:9px}.wxhead{min-height:55px;padding:5px 0 6px}.wx{height:94px;padding:5px 0}.wx svg{width:26px;height:26px}
+ .wxhead{min-height:55px;padding:5px 0 6px}.wx{height:94px;padding:5px 0}.wx svg{width:26px;height:26px}
 }
 #opts{max-width:480px;background:#17171b;padding:12px 17px max(22px,env(safe-area-inset-bottom))}
 #opts::backdrop{background:#0009;backdrop-filter:blur(3px)}
@@ -364,6 +360,51 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 .bFields select{appearance:auto;min-width:0;margin:6px 0 0;display:block}
 .bFields label{font-size:14px;font-weight:600;color:#ddd;min-width:0}
 #bEdit [hidden]{display:none}
+/* Same day proportions. The panel below the separator scrolls on its own. */
+:root{--mint:#83f5cf}
+.day.mint{background:var(--mint)!important;color:#001c17}
+.day.mint .day-note{font-weight:900;font-size:clamp(7px,1.9vw,9px);letter-spacing:-.08px}
+.color-opt{width:min(10.65vw,49px)}
+.color-opt[data-color=mint]{font-weight:bold}
+.container{overflow:hidden}
+.calendar-wrapper{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-block:2px 3px;scrollbar-width:none}
+#panelJump{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:clamp(34px,4.9dvh,46px);padding:0 12px;border:0;border-radius:0;background:transparent;color:#a6a6af}
+#panelJump::before,#panelJump::after{content:"";flex:1;height:1px;background:#353539}
+#panelJump svg{width:18px;height:18px;transition:transform .2s}
+#panelJump[data-up=true] svg{transform:rotate(180deg)}
+.stop #panelJump svg{transition:none}
+#panelJump:focus-visible,#dayPanel:focus-visible{outline-offset:-2px}
+#dayPanel{position:relative;flex:1 0 clamp(135px,21dvh,178px);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#555 transparent;overflow-anchor:none}
+#dayPanel .weather{padding-top:0}
+#dayPanel .wxhead{padding-top:0;min-height:54px}
+#recap{padding:0 12px 10px}
+#dayPanel .weather{padding-bottom:18px}
+.panelSection{border-top:1px solid #2c2c2e;padding:15px 0 17px}
+.panelSection:last-child{padding-bottom:0}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.panelHead h2{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.45px}
+.panelHead h2 svg{width:23px;height:23px}
+.panelHead>span{font-size:14px;color:#b7b7bf}
+.plusStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.stat,.monthlyPerson{border-radius:11px;background:var(--bg-secondary);border:1px solid var(--border-color);font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 2px}
+.stat span{font-size:13px;font-weight:600;color:#d0d0d7}
+.stat strong{font-size:25px;line-height:1.02}
+.stat:first-child{background:#0b3029;border-color:#42ba99}
+.stat:first-child span,.stat:first-child strong{color:var(--mint)}
+#monthPeople{display:grid;gap:6px}
+.monthlyPerson{display:flex;align-items:center;padding:8px 12px;gap:12px;width:100%;min-height:50px;text-align:left;font-size:16px}
+.monthlyPerson::after{content:"";margin:0 3px 0 auto;flex:none;width:7px;height:7px;border:solid #a3a3ae;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.monthlyPerson .when{display:flex;align-items:center;gap:7px;min-width:68px;border-right:1px solid #44444a}
+.when span{font-size:12px;color:#ffafc8;width:25px;text-align:center}
+.when strong{font-size:19px}
+.personName{overflow-wrap:anywhere;min-width:0}
+.monthlyPerson.today{border-color:#f594b1;background:#361d2a}
+.monthlyPerson.today .when span{width:auto}
+#monthPeople p{font-size:14px;color:#b7b7bf;line-height:1.4;padding-bottom:4px}
+@media(max-height:763px){#panelJump{height:30px}#dayPanel .wxhead{min-height:50px}#dayPanel{flex-basis:148px}}
+@media(max-height:575px){#panelJump{height:26px}#dayPanel{flex-basis:30dvh}}
+@media(max-width:365px){.stat span{font-size:12px}.panelHead h2{font-size:18px}.panelHead>span{font-size:13px}.color-opt{width:10.1vw}}
 </style>
 </head>
 <body>
@@ -384,7 +425,8 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
             </div>
             <div id="daysContainer" class="days"></div>
             </div>
-<div class="gap"></div>
+<button type="button" id="panelJump" aria-label="Mostra SMART+ e compleanni" aria-controls="dayPanel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
+<div id="dayPanel" role="region" aria-label="Meteo, SMART+ e compleanni" tabindex="0">
 <section class="weather" aria-labelledby="wxTitle">
 <div class="wxhead">
 <div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><div id="detail" aria-live="polite">Meteo · 7 giorni</div></div>
@@ -393,6 +435,33 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 <div id="forecast" role="group" aria-label="Meteo per sette giorni"></div>
 <p id="weatherWarning" role="status"></p>
 </section>
+<section id="recap" aria-label="Riepilogo del calendario">
+ <section class="panelSection" aria-labelledby="plusTitle">
+  <div class="panelHead">
+   <h2 id="plusTitle"><svg viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10.5 12 2l10 8.5M5 8v7m14-7v7"/><rect x="7.5" y="12" width="9" height="7" rx="1"/><path d="M5 21h14"/></svg>SMART+</h2>
+   <span>Giorni inseriti</span>
+  </div>
+  <div class="plusStats" aria-live="polite" aria-atomic="true">
+   <div class="stat"><span id="plusMonthLabel"></span><strong id="plusMonth">0</strong></div>
+   <div class="stat"><span id="plusYearLabel"></span><strong id="plusYear">0</strong></div>
+   <div class="stat"><span>Tutti gli anni</span><strong id="plusTotal">0</strong></div>
+  </div>
+ </section>
+ <section class="panelSection" aria-labelledby="peopleTitle">
+  <div class="panelHead"><h2 id="peopleTitle"><svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
+ <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
+ <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
+ <g stroke="#28182d" stroke-width="1.4" stroke-linejoin="round">
+ <rect x="2.1" y="9.5" width="15.8" height="9.8" rx="2" fill="#ff6793"/>
+ <path stroke="#fff3d4" d="M2.8 16h14.4"/>
+ <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
+ <path stroke-linecap="round" d="M1 19.5h18"/>
+ </g>
+</svg> Compleanni</h2><span id="peopleMonth"></span></div>
+  <div id="monthPeople"></div>
+ </section>
+</section>
+</div>
 </div>
 <dialog id="bList" aria-labelledby="bTitle">
   <div id="bTop">
@@ -522,7 +591,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 
         const byId = id => document.getElementById(id);
         const colors = {
-            red: ['Rosso', '●'], yellow: ['Giallo', '▲'], green: ['Verde', '■'],
+            red: ['Rosso', '●'], yellow: ['Giallo', '▲'], green: ['Verde', '■'], mint: ['Verde acqua · SMART+', '□'],
             blue: ['Azzurro', '◆'], white: ['Bianco', '★'], none: ['Automatico', '∅']
         };
         let db, currentUser, dayEvents = {};
@@ -637,6 +706,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
         function dayLabel(entry, holiday) {
             if (entry?.note?.trim()) return entry.note;
             if (entry?.color === 'green') return 'SMART';
+            if (entry?.color === 'mint') return 'SMART+';
             return holiday || '';
         }
 
@@ -823,6 +893,67 @@ bFile.onchange=async()=>{
 };
 updateBirthdayCount();
 
+const dayPanel=byId('dayPanel'), jump=byId('panelJump');
+function showPanelDirection(){
+    const up=dayPanel.scrollTop>Math.min(byId('recap').offsetTop,dayPanel.scrollHeight-dayPanel.clientHeight)*.5;
+    if(jump.dataset.up===String(up))return;
+    jump.dataset.up=String(up);
+    jump.setAttribute('aria-label',up?'Torna al meteo':'Mostra SMART+ e compleanni');
+}
+dayPanel.addEventListener('scroll',showPanelDirection,{passive:true});
+jump.onclick=()=>{
+    const top=jump.dataset.up==='true'?0:byId('recap').getBoundingClientRect().top-dayPanel.getBoundingClientRect().top+dayPanel.scrollTop;
+    dayPanel.scrollTop=top;
+};
+function smartCounts(events,year,month){
+    const annual=year+'-', monthly=annual+bPad(month+1)+'-';
+    let total=0,inYear=0,inMonth=0;
+    for(const [date,entry] of Object.entries(events)){
+        if(entry?.color!=='mint')continue;
+        total++;
+        if(date.startsWith(annual))inYear++;
+        if(date.startsWith(monthly))inMonth++;
+    }
+    return {total,inYear,inMonth};
+}
+function drawRecap(year,month,title,holidays,today){
+    const counts=smartCounts(dayEvents,year,month);
+    byId('plusMonthLabel').textContent=title;
+    byId('plusYearLabel').textContent=String(year);
+    byId('plusMonth').textContent=String(counts.inMonth);
+    byId('plusYear').textContent=String(counts.inYear);
+    byId('plusTotal').textContent=String(counts.total);
+    byId('peopleMonth').textContent=title+' '+year;
+    const list=byId('monthPeople'), prefix=bPad(month+1)+'-';
+    const rows=[];
+    for(const b of birthdays){
+        if(!b.date.startsWith(prefix))continue;
+        const date=new Date(year,month,Number(b.date.slice(-2)));
+        if(date.getMonth()!==month)continue;
+        const key=getDateString(date),isToday=key===today;
+        const row=document.createElement('button');
+        row.type='button';
+        row.className='monthlyPerson'+(isToday?' today':'');
+        row.setAttribute('aria-label','Apri '+date.toLocaleDateString('it-IT',{dateStyle:'long'})+', compleanno di '+b.name);
+        const when=document.createElement('span'),dow=document.createElement('span');
+        const num=document.createElement('strong'),who=document.createElement('span');
+        when.className='when';who.className='personName';
+        dow.textContent=isToday?'Oggi':['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][date.getDay()];
+        num.textContent=date.getDate();
+        who.textContent=b.name;
+        when.append(dow,num);row.append(when,who);
+        row.onclick=()=>{playBip();openModal(date,holidays[key])};
+        rows.push(row);
+    }
+    if(!rows.length){
+        const empty=document.createElement('p');
+        empty.textContent=bAvailable?'Nessun compleanno questo mese.':'Archivio compleanni non disponibile.';
+        rows.push(empty);
+    }
+    list.replaceChildren(...rows);
+    showPanelDirection();
+}
+
         let renderTimer, birthdayTimer;
         // Local wall-clock boundaries, including days when the UTC offset changes.
         function scheduleCalendarRefresh(now) {
@@ -904,7 +1035,7 @@ updateBirthdayCount();
                     text.textContent = label;
                     if(color==='blue' && !dayEl.disabled) addSea(dayEl,i%7);
                     if(color==='red' && !dayEl.disabled) addFlame(dayEl,i);
-                    if(color==='green' && !dayEl.disabled) addCottage(dayEl,i);
+                    if((color==='green' || color==='mint') && !dayEl.disabled) addCottage(dayEl,i);
                     const people = birthdays.filter(b=>b.date===dStr.slice(5));
                     if (people.length && !dayEl.disabled) {
                         dayEl.classList.add('has-bday');
@@ -918,6 +1049,7 @@ updateBirthdayCount();
                     container.appendChild(dayEl);
                     cursor.setDate(cursor.getDate() + 1);
                 }
+                drawRecap(y,m,names[m],holidays,todayStr);
                 container.classList.remove('fading'); // Fine fade out
             };
             if (immediate) draw();
@@ -1038,11 +1170,12 @@ function addSea(button,column){
                 const previous = noteInput.value.trim();
                 const isDefault = !editedLabel && (
                     (selectedColor === 'green' && previous === 'SMART') ||
+                    (selectedColor === 'mint' && previous === 'SMART+') ||
                     (selectedColor === 'red' && previous === 'UFFICIO') ||
                     (originalHoliday && previous === originalHoliday)
                 );
                 if (!previous || isDefault) {
-                    noteInput.value = value === 'green' ? 'SMART' :
+                    noteInput.value = value === 'green' ? 'SMART' : value === 'mint' ? 'SMART+' :
                         value === 'red' && !originalHoliday ? 'UFFICIO' : originalHoliday;
                     editedLabel = false;
                 }
@@ -1080,7 +1213,8 @@ function addSea(button,column){
             if (!clear && detailsInput.value.trim()) entry.details = detailsInput.value;
             if (commitDates({[date]: entry})) {
                 closeModal();
-                if (!clear && ['blue','red','green'].includes(entry.color)) feedback(entry.color);
+                const sound = entry.color === 'mint' ? 'green' : entry.color;
+                if (!clear && ['blue','red','green'].includes(sound)) feedback(sound);
             }
         }
         function deleteEntry() {
