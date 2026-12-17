@@ -261,6 +261,8 @@ html:not(.stop) .day.blue{
 .water .front{width:260%;animation:tide 4.8s linear infinite reverse;animation-delay:var(--front)}
 @keyframes tide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .day.is-today{border:1px solid #000;outline:2px solid white;box-shadow:inset 0 0 0 1px #fff}
+/* A soft static sheen identifies today without replacing its calendar color. */
+.day.is-today::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.13) 37%,transparent 62%,rgba(0,0,0,.16) 100%);pointer-events:none;z-index:1}
 .day.is-today .day-number:before{content:"";position:absolute;left:calc(50% - 6px);top:5px;width:12px;height:3px;border-radius:2px;background:currentColor}
 /* Both decorations use the same corner opposite the notes indicator. */
 .ember,.cottage{
