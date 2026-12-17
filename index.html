@@ -14,6 +14,8 @@
     <title>Days V.02</title>
     
     <style>
+:root{--app-vw:1vw;--app-vh:1vh;--app-dvh:1dvh}
+
         * { 
             margin: 0; padding: 0; box-sizing: border-box; 
             -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
@@ -36,7 +38,7 @@
 
         .container { 
             display: flex; flex-direction: column; 
-            height: 100vh; height: 100dvh; max-width: 640px; margin: auto;
+            height: calc(100 * var(--app-vh)); height: calc(100 * var(--app-dvh)); max-width: 640px; margin: auto;
             padding-top: env(safe-area-inset-top); 
             overflow-y: auto; /* Le sei righe e il meteo restano raggiungibili anche in orizzontale. */
         }
@@ -68,7 +70,7 @@
         .backup { margin: 18px 0 env(safe-area-inset-bottom); text-align: center; }
         .backup button {
             display: inline-flex; gap: 9px; align-items: center; justify-content: center;
-            min-height: 44px; padding: 0 clamp(8px, 3vw, 18px); cursor: pointer; font-size: 14px;
+            min-height: 44px; padding: 0 clamp(8px, calc(3 * var(--app-vw)), 18px); cursor: pointer; font-size: 14px;
         }
         .backup button:active { background: #333; }
         #syncStatus:not(:empty), #backupStatus:not(:empty) { margin: 8px auto 0; max-width: 32em; color: #ccc; font-size: 14px; line-height: 1.4; }
@@ -109,7 +111,7 @@
         .day { min-width: 0; font-family: inherit; -webkit-appearance: none; appearance: none; }
         .day:disabled { -webkit-text-fill-color: currentColor; }
         #retrySync:not([hidden]) { margin-top: 10px; }
-        #modal { bottom: var(--keyboard, 0px); max-height: min(calc(100vh - env(safe-area-inset-top) - 8px), var(--visible-height, 95vh)); }
+        #modal { bottom: var(--keyboard, 0px); max-height: min(calc(calc(100 * var(--app-vh)) - env(safe-area-inset-top) - 8px), var(--visible-height, calc(95 * var(--app-vh)))); }
         .day.white { background: #fff; color: #000; }
         .day.white-blend{background:linear-gradient(135deg,var(--base-color) 0%,var(--base-color) 24%,#fff 61%,#fff 100%)!important;color:#000;isolation:isolate}
         .day.white-blend .water{-webkit-mask-image:linear-gradient(135deg,#000 17%,transparent 52%);mask-image:linear-gradient(135deg,#000 17%,transparent 52%)}
@@ -122,24 +124,24 @@
             border-block: 1.5px solid currentColor;
             background: linear-gradient(currentColor,currentColor) center / 100% 1.5px no-repeat;
         }
-        .day-note { text-overflow: ellipsis; font-size: clamp(7.5px, 1.9vw, 9.5px); }
+        .day-note { text-overflow: ellipsis; font-size: clamp(7.5px, calc(1.9 * var(--app-vw)), 9.5px); }
         dialog {
             position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: 100%;
-            max-height: 95vh; max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
-            margin: 0 auto; padding: 14px clamp(14px, 5vw, 24px) max(20px, env(safe-area-inset-bottom));
+            max-height: calc(95 * var(--app-vh)); max-height: calc(calc(100 * var(--app-dvh)) - env(safe-area-inset-top) - 8px);
+            margin: 0 auto; padding: 14px clamp(14px, calc(5 * var(--app-vw)), 24px) max(20px, env(safe-area-inset-bottom));
             color: white; background: var(--bg-secondary); border: 0; border-top: 1px solid #38383b;
             border-radius: 25px 25px 0 0; overscroll-behavior: contain; overflow-y: auto;
         }
         dialog::backdrop { background: rgba(0,0,0,.32); }
         .sheet-top, .color-picker, .label-row, .modal-actions { display: flex; align-items: center; justify-content: space-between; }
         .sheet-top { margin-bottom: 10px; }
-        .sheet-top h2 { font-size: clamp(19px, 5.2vw, 23px); letter-spacing: -.4px; }
+        .sheet-top h2 { font-size: clamp(19px, calc(5.2 * var(--app-vw)), 23px); letter-spacing: -.4px; }
         .close-btn { font-size: 28px; font-weight: 400; background: transparent; border: 0; width: 44px; height: 44px; margin-right: -8px; }
         .label-row { margin-bottom: 7px; color: #ddd; font-size: 14px; font-weight: 600; }
         .label-row span { color: #bbb; font-size: 13px; font-weight: 400; }
         .color-picker { padding: 5px 3px; margin-bottom: 15px; }
         .color-opt {
-            width: min(11.6vw, 51px); aspect-ratio: 1; background: var(--swatch); color: #000;
+            width: min(calc(11.6 * var(--app-vw)), 51px); aspect-ratio: 1; background: var(--swatch); color: #000;
             border-radius: 50%; border: 0; font: 21px/1 Arial, sans-serif;
         }
         [data-color="none"] { background: transparent; color: white; border: 2px dashed #888; }
@@ -162,15 +164,9 @@
         #restoreDialog p { color: #ddd; white-space: pre-line; }
         #restoreDialog label:not([hidden]) { display: flex; align-items: center; gap: 10px; }
         #restoreDialog input { width: 21px; height: 21px; flex-shrink: 0; }
-        @media (max-width: 365px) {
-            .header { padding: 14px 10px; }
-            .header h1 { font-size: 23px; }
-            .header-controls { gap: 4px; }
-            .nav-btn { width: 42px; }
-            .today-btn { padding: 0 10px; }
-            .days { gap: 4px; }
-            .day-number { font-size: 15px; }
-            .day-note { bottom: 1px; }
+        @media (max-width: 365px){:where(html:not(.phone-landscape)) .header{ padding: 14px 10px; }:where(html:not(.phone-landscape)) .header h1{ font-size: 23px; }:where(html:not(.phone-landscape)) .header-controls{ gap: 4px; }:where(html:not(.phone-landscape)) .nav-btn{ width: 42px; }:where(html:not(.phone-landscape)) .today-btn{ padding: 0 10px; }:where(html:not(.phone-landscape)) .days{ gap: 4px; }:where(html:not(.phone-landscape)) .day-number{ font-size: 15px; }:where(html:not(.phone-landscape)) .day-note{ bottom: 1px; }
+        }
+@container portrait (max-width: 365px){:where(html.phone-landscape) .header{ padding: 14px 10px; }:where(html.phone-landscape) .header h1{ font-size: 23px; }:where(html.phone-landscape) .header-controls{ gap: 4px; }:where(html.phone-landscape) .nav-btn{ width: 42px; }:where(html.phone-landscape) .today-btn{ padding: 0 10px; }:where(html.phone-landscape) .days{ gap: 4px; }:where(html.phone-landscape) .day-number{ font-size: 15px; }:where(html.phone-landscape) .day-note{ bottom: 1px; }
         }
 body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .container{max-width:480px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
@@ -204,10 +200,11 @@ button:active{filter:brightness(.77)}
 .wxfoot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
 #refresh{min-height:44px;margin-left:auto;padding:0 12px;display:flex;align-items:center;gap:6px;color:#acd4ff;font-size:14px;white-space:nowrap}
 #refresh:disabled{opacity:.65}
-@media(max-width:365px){#forecast{gap:4px}.wx strong{font-size:17px}.wx .min{font-size:14px}.wx .name{font-size:12px}.city{font-size:19px}#detail{font-size:13px}}
-@media(max-height:763px){
- .header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
- .wxhead{min-height:55px;padding:5px 0 6px}.wx{height:94px;padding:5px 0}.wx svg{width:26px;height:26px}
+@media (max-width:365px){:where(html:not(.phone-landscape)) #forecast{gap:4px}:where(html:not(.phone-landscape)) .wx strong{font-size:17px}:where(html:not(.phone-landscape)) .wx .min{font-size:14px}:where(html:not(.phone-landscape)) .wx .name{font-size:12px}:where(html:not(.phone-landscape)) .city{font-size:19px}:where(html:not(.phone-landscape)) #detail{font-size:13px}}
+@container portrait (max-width:365px){:where(html.phone-landscape) #forecast{gap:4px}:where(html.phone-landscape) .wx strong{font-size:17px}:where(html.phone-landscape) .wx .min{font-size:14px}:where(html.phone-landscape) .wx .name{font-size:12px}:where(html.phone-landscape) .city{font-size:19px}:where(html.phone-landscape) #detail{font-size:13px}}
+@media (max-height:763px){:where(html:not(.phone-landscape)) .header{padding-block:10px}:where(html:not(.phone-landscape)) .header h1{font-size:24px}:where(html:not(.phone-landscape)) .header h1 span.year{font-size:17px}:where(html:not(.phone-landscape)) .wxhead{min-height:55px;padding:5px 0 6px}:where(html:not(.phone-landscape)) .wx{height:94px;padding:5px 0}:where(html:not(.phone-landscape)) .wx svg{width:26px;height:26px}
+}
+@container portrait (max-height:763px){:where(html.phone-landscape) .header{padding-block:10px}:where(html.phone-landscape) .header h1{font-size:24px}:where(html.phone-landscape) .header h1 span.year{font-size:17px}:where(html.phone-landscape) .wxhead{min-height:55px;padding:5px 0 6px}:where(html.phone-landscape) .wx{height:94px;padding:5px 0}:where(html.phone-landscape) .wx svg{width:26px;height:26px}
 }
 #opts{max-width:480px;background:#17171b;padding:12px 17px max(22px,env(safe-area-inset-bottom))}
 #opts::backdrop{background:#0009;backdrop-filter:blur(3px)}
@@ -221,7 +218,7 @@ button:active{filter:brightness(.77)}
 #info{margin:14px 3px 0;font-size:14px;color:#d0d5df;line-height:1.45}
 #opts a{color:#91c7ff}
 #opts .source{margin:10px 3px 0;color:#a6acb7;font-size:12px}
-@media(min-width:560px){body{background:#101115}.container{background:black;padding-inline:5px;border-inline:1px solid #262628;height:min(100dvh,875px);margin:max(0px,calc((100dvh - 875px)/2)) auto}dialog[open]{bottom:max(0px,calc((100dvh - 875px)/2));max-width:480px}}
+@media (min-width:560px){:where(html:not(.phone-landscape)) body{background:#101115}:where(html:not(.phone-landscape)) .container{background:black;padding-inline:5px;border-inline:1px solid #262628;height:min(calc(100 * var(--app-dvh)),875px);margin:max(0px,calc((calc(100 * var(--app-dvh)) - 875px)/2)) auto}:where(html:not(.phone-landscape)) dialog[open]{bottom:max(0px,calc((calc(100 * var(--app-dvh)) - 875px)/2));max-width:480px}}
 #opts fieldset{margin-top:16px;border:0;min-width:0}
 #opts .location-info{position:relative}
 #opts .location-info summary{position:absolute;right:-5px;bottom:100%;width:40px;height:32px;display:grid;place-items:center;list-style:none;cursor:pointer;color:#91c7ff}
@@ -305,14 +302,17 @@ body:has(dialog[open]) .cottage .smoke{animation-play-state:paused}
 body:has(dialog[open]) .ember *{animation-play-state:paused}
 .stop .water {display:none}
 body:has(dialog[open]) .water svg {animation-play-state:paused}
-@media(max-width:365px){.day.is-today .day-number:before{top:3px}}
-@media(max-width:350px){.header h1{font-size:clamp(18px,6.35vw,22px)}}
+@media (max-width:365px){:where(html:not(.phone-landscape)) .day.is-today .day-number:before{top:3px}}
+@container portrait (max-width:365px){:where(html.phone-landscape) .day.is-today .day-number:before{top:3px}}
+@media (max-width:350px){:where(html:not(.phone-landscape)) .header h1{font-size:clamp(18px,calc(6.35 * var(--app-vw)),22px)}}
+@container portrait (max-width:350px){:where(html.phone-landscape) .header h1{font-size:clamp(18px,calc(6.35 * var(--app-vw)),22px)}}
 #soundToggle{margin-top:10px}
 /* Annual birthdays remain visible with animations off. */
 .cakeArt{display:block;width:24px;height:25px;flex:none}
 .day>.cakeArt{position:absolute;top:3%;right:5%;width:30%;height:auto;max-width:19px;z-index:2;pointer-events:none}
 .day.has-bday.has-details::after{top:calc(50% - 3px);right:4%;width:17%;height:7px;z-index:2}
-@media(max-width:365px){.day>.cakeArt{width:28%;top:3%}.day.has-bday.has-details::after{width:14%;right:3%}}
+@media (max-width:365px){:where(html:not(.phone-landscape)) .day>.cakeArt{width:28%;top:3%}:where(html:not(.phone-landscape)) .day.has-bday.has-details::after{width:14%;right:3%}}
+@container portrait (max-width:365px){:where(html.phone-landscape) .day>.cakeArt{width:28%;top:3%}:where(html.phone-landscape) .day.has-bday.has-details::after{width:14%;right:3%}}
 /* A small, continuous sway inside the original birthday icon; only the date cell animates. */
 .day>.cakeArt{overflow:visible}
 html:not(.stop) .day>.cakeArt .cakeMotion,html:not(.stop) #peopleTitle .cakeMotion{
@@ -359,8 +359,8 @@ html:not(.stop) .day.birthday-now>.cakeArt{
 body:has(dialog[open]) .day.birthday-now,
 body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 #bList,#bEdit{max-width:480px;background:#1c1c1e}
-#bEdit{bottom:var(--keyboard,0px);max-height:min(calc(100dvh - env(safe-area-inset-top) - 8px),var(--visible-height,95vh))}
-#bList{max-height:min(85dvh,730px);padding-top:0}
+#bEdit{bottom:var(--keyboard,0px);max-height:min(calc(calc(100 * var(--app-dvh)) - env(safe-area-inset-top) - 8px),var(--visible-height,calc(95 * var(--app-vh))))}
+#bList{max-height:min(calc(85 * var(--app-dvh)),730px);padding-top:0}
 #bTop{position:sticky;top:0;background:#1c1c1e;padding:12px 0 10px;z-index:1}
 #bList .sheet-top h2,#bEdit h2{display:flex;align-items:center;gap:9px}
 .bToolbar{display:flex;gap:10px}
@@ -390,13 +390,13 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 :root{--mint:#73e67c}
 .day.mint{background:var(--mint)!important;color:#001c17}
 
-.color-opt{width:min(12.65vw,55px);position:relative;display:grid;place-items:center;flex:none;overflow:visible}
+.color-opt{width:min(calc(12.65 * var(--app-vw)),55px);position:relative;display:grid;place-items:center;flex:none;overflow:visible}
 .color-opt .ember,.color-opt .cottage{position:relative;inset:auto;width:55%;max-width:27px;align-self:center;justify-self:center}
 .color-opt .ember svg,.color-opt .cottage svg{display:block}
 .color-opt .swatch-wave{width:63%;height:63%;max-width:32px;overflow:hidden;pointer-events:none}
 .color-opt .swatch-wave g{animation:swatchWave 2.3s ease-in-out infinite;transform-origin:center}
 @keyframes swatchWave{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
-.color-opt .swatch-word{font:800 clamp(9px,2.4vw,12px)/1 -apple-system,sans-serif;letter-spacing:-.3px;color:#090909}
+.color-opt .swatch-word{font:800 clamp(9px,calc(2.4 * var(--app-vw)),12px)/1 -apple-system,sans-serif;letter-spacing:-.3px;color:#090909}
 html.stop .color-opt .swatch-wave{display:none}
 body:has(dialog[open]) .color-opt .ember *,body:has(dialog[open]) .color-opt .cottage .smoke{animation-play-state:running}
 
@@ -406,20 +406,18 @@ body:has(dialog[open]) .color-opt .ember *,body:has(dialog[open]) .color-opt .co
 .weekdays{flex:none}
 .days{min-height:270px;grid-template-rows:repeat(6,minmax(0,1fr))}
 .days .day{min-height:0;height:100%}
-@media(max-height:650px){
- .days{row-gap:4px;min-height:242px}
- .days .day-note{bottom:1px}
- .days .day-number{font-size:15px}
+@media (max-height:650px){:where(html:not(.phone-landscape)) .days{row-gap:4px;min-height:242px}:where(html:not(.phone-landscape)) .days .day-note{bottom:1px}:where(html:not(.phone-landscape)) .days .day-number{font-size:15px}
 }
-@media(max-height:575px){
- .header{padding-block:6px}
- .weekdays{margin-bottom:6px}
- .days{min-height:230px}
+@container portrait (max-height:650px){:where(html.phone-landscape) .days{row-gap:4px;min-height:242px}:where(html.phone-landscape) .days .day-note{bottom:1px}:where(html.phone-landscape) .days .day-number{font-size:15px}
+}
+@media (max-height:575px){:where(html:not(.phone-landscape)) .header{padding-block:6px}:where(html:not(.phone-landscape)) .weekdays{margin-bottom:6px}:where(html:not(.phone-landscape)) .days{min-height:230px}
+}
+@container portrait (max-height:575px){:where(html.phone-landscape) .header{padding-block:6px}:where(html.phone-landscape) .weekdays{margin-bottom:6px}:where(html.phone-landscape) .days{min-height:230px}
 }
 :root{--selected-control:#39393e}
 #panelBar{flex:none;display:flex;align-items:stretch;margin:16px 12px 4px;gap:8px;min-width:0}
 #panelNav{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.28fr 1fr;align-items:center;gap:3px;padding:3px;border-radius:13px;background:#1a1a1e}
-#panelNav button,#panelBar #opt{min-width:0;min-height:34px;padding:2px 0;border:none;border-radius:10px;font-size:clamp(11px,3.25vw,14px);letter-spacing:-.15px;color:#c3c4cd;background:transparent}
+#panelNav button,#panelBar #opt{min-width:0;min-height:34px;padding:2px 0;border:none;border-radius:10px;font-size:clamp(11px,calc(3.25 * var(--app-vw)),14px);letter-spacing:-.15px;color:#c3c4cd;background:transparent}
 #panelNav button[aria-pressed=true]{color:white;background:var(--selected-control);box-shadow:0 1px 3px #0005}
 #panelBar #opt,.header .today-btn{color:#fff;background:#344557;box-shadow:0 1px 3px #0005}
 #panelBar #opt{display:flex;flex:none;align-items:center;justify-content:center;gap:4px;padding:0 12px;white-space:nowrap;letter-spacing:.15px;border-radius:12px}
@@ -428,8 +426,9 @@ body:has(dialog[open]) .color-opt .ember *,body:has(dialog[open]) .color-opt .co
 #dayPanel>section[hidden]{display:none}
 #panelBar button:focus-visible,#dayPanel button:focus-visible{outline-offset:-2px}
 #panelBar,#dayPanel,#dayPanel button{-webkit-tap-highlight-color:transparent}
-@media(max-width:365px){#panelBar{gap:6px}#panelBar #opt{padding-inline:9px;font-size:11.5px} .header .today-btn{margin-right:5px}}
-#dayPanel{touch-action:pan-y;position:relative;flex:1 0 clamp(170px,21dvh,178px);min-height:0;overflow:hidden;overflow-anchor:none}
+@media (max-width:365px){:where(html:not(.phone-landscape)) #panelBar{gap:6px}:where(html:not(.phone-landscape)) #panelBar #opt{padding-inline:9px;font-size:11.5px}:where(html:not(.phone-landscape)) .header .today-btn{margin-right:5px}}
+@container portrait (max-width:365px){:where(html.phone-landscape) #panelBar{gap:6px}:where(html.phone-landscape) #panelBar #opt{padding-inline:9px;font-size:11.5px}:where(html.phone-landscape) .header .today-btn{margin-right:5px}}
+#dayPanel{touch-action:pan-y;position:relative;flex:1 0 clamp(170px,calc(21 * var(--app-dvh)),178px);min-height:0;overflow:hidden;overflow-anchor:none}
 #dayPanel>section{
  height:100%;margin:0;padding:6px 12px 4px;display:flex;flex-direction:column;
  overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
@@ -457,17 +456,21 @@ html:not(.stop) .thermoLevel{animation:thermoRise 3.2s ease-in-out infinite}
 @keyframes thermoRise{0%,100%{transform:scaleY(.2)}65%,82%{transform:scaleY(1)}}
 body:has(dialog[open]) .recapCottage .smoke,body:has(dialog[open]) .thermoLevel{animation-play-state:paused}
 .totalUnit{display:block;color:#c3c4cd;font-size:12px;line-height:1.25;font-weight:500;white-space:normal}
-.totalValue{font-size:clamp(29px,8.5vw,39px);letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
-@media(max-width:365px){.plusTotalCard{padding-inline:9px}.totalHeading{font-size:13px}}
+.totalValue{font-size:clamp(29px,calc(8.5 * var(--app-vw)),39px);letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+@media (max-width:365px){:where(html:not(.phone-landscape)) .plusTotalCard{padding-inline:9px}:where(html:not(.phone-landscape)) .totalHeading{font-size:13px}}
+@container portrait (max-width:365px){:where(html.phone-landscape) .plusTotalCard{padding-inline:9px}:where(html.phone-landscape) .totalHeading{font-size:13px}}
 #monthPeople{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;justify-content:flex-start}
 .monthlyPerson{display:flex;flex:0 1 auto;width:max-content;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;color:#fff;text-align:left;font-size:15px;line-height:1.25}
 .monthlyPerson .when{flex:none;min-width:47px;padding-right:8px;border-right:1px solid #44444a;font:inherit;font-weight:600;font-variant-numeric:tabular-nums;color:#cacacf;white-space:nowrap}
 .monthlyPerson .personName{font:inherit;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .monthlyPerson.today{border-color:#f594b1}
 #monthPeople p{flex-basis:100%;font-size:14px;color:#b7b7bf;line-height:1.4;padding-bottom:4px}
-@media(max-height:763px){#panelBar{margin-block:12px 2px}#panelNav button,#panelBar #opt{min-height:31px}#dayPanel{flex-basis:152px}.plusTotalCard{min-height:94px}}
-@media(max-height:575px){#panelBar{margin-top:7px}#panelNav button,#panelBar #opt{min-height:27px}#dayPanel{flex-basis:min(152px,31dvh)}}
-@media(max-width:365px){#panelNav button{font-size:11.5px}#dayPanel .panelHead h2,#dayPanel .city{font-size:18px}#dayPanel .panelHead>span,#dayPanel #detail{font-size:12px}.color-opt{width:12.15vw}}
+@media (max-height:763px){:where(html:not(.phone-landscape)) #panelBar{margin-block:12px 2px}:where(html:not(.phone-landscape)) #panelNav button,:where(html:not(.phone-landscape)) #panelBar #opt{min-height:31px}:where(html:not(.phone-landscape)) #dayPanel{flex-basis:152px}:where(html:not(.phone-landscape)) .plusTotalCard{min-height:94px}}
+@container portrait (max-height:763px){:where(html.phone-landscape) #panelBar{margin-block:12px 2px}:where(html.phone-landscape) #panelNav button,:where(html.phone-landscape) #panelBar #opt{min-height:31px}:where(html.phone-landscape) #dayPanel{flex-basis:152px}:where(html.phone-landscape) .plusTotalCard{min-height:94px}}
+@media (max-height:575px){:where(html:not(.phone-landscape)) #panelBar{margin-top:7px}:where(html:not(.phone-landscape)) #panelNav button,:where(html:not(.phone-landscape)) #panelBar #opt{min-height:27px}:where(html:not(.phone-landscape)) #dayPanel{flex-basis:min(152px,calc(31 * var(--app-dvh)))}}
+@container portrait (max-height:575px){:where(html.phone-landscape) #panelBar{margin-top:7px}:where(html.phone-landscape) #panelNav button,:where(html.phone-landscape) #panelBar #opt{min-height:27px}:where(html.phone-landscape) #dayPanel{flex-basis:min(152px,calc(31 * var(--app-dvh)))}}
+@media (max-width:365px){:where(html:not(.phone-landscape)) #panelNav button{font-size:11.5px}:where(html:not(.phone-landscape)) #dayPanel .panelHead h2,:where(html:not(.phone-landscape)) #dayPanel .city{font-size:18px}:where(html:not(.phone-landscape)) #dayPanel .panelHead>span,:where(html:not(.phone-landscape)) #dayPanel #detail{font-size:12px}:where(html:not(.phone-landscape)) .color-opt{width:calc(12.15 * var(--app-vw))}}
+@container portrait (max-width:365px){:where(html.phone-landscape) #panelNav button{font-size:11.5px}:where(html.phone-landscape) #dayPanel .panelHead h2,:where(html.phone-landscape) #dayPanel .city{font-size:18px}:where(html.phone-landscape) #dayPanel .panelHead>span,:where(html.phone-landscape) #dayPanel #detail{font-size:12px}:where(html.phone-landscape) .color-opt{width:calc(12.15 * var(--app-vw))}}
 /* Compact options with a 44px close target and centered title. */
 #opts{padding:10px 16px max(14px,env(safe-area-inset-bottom))}
 #opts::before{display:none}
@@ -494,31 +497,46 @@ body:has(dialog[open]) .recapCottage .smoke,body:has(dialog[open]) .thermoLevel{
 #opts .toggles button{min-height:46px;margin:0;padding:8px 3px;font-size:14px;line-height:1.2}
 #opts #backupStatus,#opts #syncStatus{font-size:13px;margin-top:6px}
 #opts .search input{padding:10px}
-@media(max-height:700px){
- #opts{padding:6px 14px max(9px,env(safe-area-inset-bottom))}
- #opts .sheet-top{margin-bottom:3px}
- #opts .commands button{padding:7px 0}
- #opts fieldset{margin-top:10px}
- #opts fieldset label{min-height:31px}
- #opts .toggles{margin-top:8px}
- #opts .toggles button{font-size:13px}
+@media (max-height:700px){:where(html:not(.phone-landscape)) #opts{padding:6px 14px max(9px,env(safe-area-inset-bottom))}:where(html:not(.phone-landscape)) #opts .sheet-top{margin-bottom:3px}:where(html:not(.phone-landscape)) #opts .commands button{padding:7px 0}:where(html:not(.phone-landscape)) #opts fieldset{margin-top:10px}:where(html:not(.phone-landscape)) #opts fieldset label{min-height:31px}:where(html:not(.phone-landscape)) #opts .toggles{margin-top:8px}:where(html:not(.phone-landscape)) #opts .toggles button{font-size:13px}
 }
-@media(max-height:604px){
- #opts .commands small:not(#pending){display:none}
- #opts .commands button{min-height:42px}
- #opts .commands{padding:0 10px}
- #opts fieldset label{min-height:30px}
+@container portrait (max-height:700px){:where(html.phone-landscape) #opts{padding:6px 14px max(9px,env(safe-area-inset-bottom))}:where(html.phone-landscape) #opts .sheet-top{margin-bottom:3px}:where(html.phone-landscape) #opts .commands button{padding:7px 0}:where(html.phone-landscape) #opts fieldset{margin-top:10px}:where(html.phone-landscape) #opts fieldset label{min-height:31px}:where(html.phone-landscape) #opts .toggles{margin-top:8px}:where(html.phone-landscape) #opts .toggles button{font-size:13px}
+}
+@media (max-height:604px){:where(html:not(.phone-landscape)) #opts .commands small:not(#pending){display:none}:where(html:not(.phone-landscape)) #opts .commands button{min-height:42px}:where(html:not(.phone-landscape)) #opts .commands{padding:0 10px}:where(html:not(.phone-landscape)) #opts fieldset label{min-height:30px}
+}
+@container portrait (max-height:604px){:where(html.phone-landscape) #opts .commands small:not(#pending){display:none}:where(html.phone-landscape) #opts .commands button{min-height:42px}:where(html.phone-landscape) #opts .commands{padding:0 10px}:where(html.phone-landscape) #opts fieldset label{min-height:30px}
 }
 
-#portraitNotice{display:none;position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;padding:24px;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;font-size:17px;font-weight:600}
-#portraitNotice svg{width:36px;height:48px;color:#8da9c5}
-html.phone-landscape #portraitNotice{display:flex}
-html.phone-landscape .container,html.phone-landscape dialog{visibility:hidden!important}
-html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-filter:none!important}
+
+/* Native portrait lock first. When WebKit ignores it, draw the same portrait
+   surface counter-rotated in the landscape viewport, without a notice. */
+html.phone-landscape{
+ --app-vw:1dvh;--app-vh:1vw;--app-dvh:1vw;
+ --portrait-width:100dvh;--portrait-height:100vw;
+ overflow:hidden;background:#000;
+}
+html.phone-landscape body{
+ width:var(--portrait-width);height:var(--portrait-height);
+ container-type:size;container-name:portrait;background:#000;overflow:visible;
+}
+html.phone-landscape .container{
+ position:fixed;left:50vw;top:50dvh;right:auto;bottom:auto;
+ width:var(--portrait-width);height:var(--portrait-height);max-width:none;
+ margin:0;transform-origin:50% 50%;
+ transform:translate(-50%,-50%) rotate(var(--portrait-turn));
+ padding-top:var(--portrait-safe-top,0px);padding-bottom:max(12px,var(--portrait-safe-bottom,0px));border:0;
+}
+html.phone-landscape dialog[open]{
+ position:fixed;inset:auto;left:var(--sheet-anchor);top:50dvh;right:auto;bottom:auto!important;
+ width:var(--portrait-width);max-width:var(--portrait-width);
+ max-height:calc(var(--portrait-height) - var(--portrait-safe-top,0px) - 8px)!important;
+ margin:0;transform-origin:50% 100%;
+ transform:translate(-50%,-100%) rotate(var(--portrait-turn));
+ padding-bottom:max(14px,var(--portrait-safe-bottom,0px));
+}
+html.phone-landscape #bList[open]{max-height:min(calc(var(--portrait-height) * .85),730px)!important}
 </style>
 </head>
 <body>
-    <div id="portraitNotice" role="status"><svg viewBox="0 0 32 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="1" width="26" height="42" rx="6"/><path d="M12 37h8M12 7h8" stroke-linecap="round"/></svg>Ruota il telefono in verticale</div>
     <div class="container">
         <div class="header">
             <h1 id="monthHeader">---</h1>
@@ -865,6 +883,13 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
             return play;
         })();
         function playBip(){ feedback('bip'); }
+        function portraitTouch(t){
+            if(!t)return t;
+            const angle=document.documentElement.dataset?.portraitTurn;
+            if(angle==='-90')return {clientX:-t.clientY,clientY:t.clientX,identifier:t.identifier};
+            if(angle==='90')return {clientX:t.clientY,clientY:-t.clientX,identifier:t.identifier};
+            return t;
+        }
 
         function getEaster(y) {
             const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451);
@@ -1110,11 +1135,11 @@ function pageStep(direction){
 dayPanel.addEventListener('touchstart',event=>{
     pageGesture=null;
     if(event.touches.length!==1 || !activePage)return;
-    const t=event.touches[0];
+    const t=portraitTouch(event.touches[0]);
     pageGesture={x:t.clientX,y:t.clientY,id:t.identifier,dir:0};
 },{passive:true});
 dayPanel.addEventListener('touchmove',event=>{
-    const g=pageGesture,t=event.touches[0];
+    const g=pageGesture,t=portraitTouch(event.touches[0]);
     if(!g)return;
     if(event.touches.length!==1||t.identifier!==g.id){pageGesture=null;return}
     const dx=g.x-t.clientX, dy=g.y-t.clientY;
@@ -1127,7 +1152,7 @@ dayPanel.addEventListener('touchmove',event=>{
 },{passive:false});
 dayPanel.addEventListener('touchcancel',()=>{pageGesture=null},{passive:true});
 dayPanel.addEventListener('touchend',event=>{
-    const g=pageGesture,t=event.changedTouches[0];pageGesture=null;
+    const g=pageGesture,t=portraitTouch(event.changedTouches[0]);pageGesture=null;
     if(!g||event.touches.length||!t||t.identifier!==g.id)return;
     const dx=g.x-t.clientX;
     if(Math.abs(dx)<35 || Math.abs(dx)<1.3*Math.abs(t.clientY-g.y))return;
@@ -1544,13 +1569,13 @@ function addSea(button,column){
         const swipeArea=byId('swipeArea');
         let monthTouch=null;
         swipeArea.addEventListener('touchstart',event=>{
-            const t=event.touches[0];
+            const t=portraitTouch(event.touches[0]);
             monthTouch=event.touches.length===1 ? {x:t.clientX,y:t.clientY,id:t.identifier}:null;
             if(monthTouch)feedback.prepare();
         },{passive:true});
         swipeArea.addEventListener('touchcancel',()=>{monthTouch=null},{passive:true});
         swipeArea.addEventListener('touchend',event=>{
-            const g=monthTouch,t=event.changedTouches[0];monthTouch=null;
+            const g=monthTouch,t=portraitTouch(event.changedTouches[0]);monthTouch=null;
             if(!g||event.touches.length||!t||t.identifier!==g.id)return;
             const dx=t.clientX-g.x,dy=t.clientY-g.y;
             if(Math.abs(dx)<55||Math.abs(dx)<1.3*Math.abs(dy))return;
@@ -2105,15 +2130,26 @@ update();
 </script>
 <script>
 (() => {
-    // The manifest requests portrait for installed PWAs; iOS Safari can ignore that request.
-    // In that case hide the reflowed UI rather than lose the editor state on rotation.
+    // Prefer native portrait lock. If unavailable, keep the same physical orientation with a rotated portrait surface.
     const phone=()=>matchMedia('(pointer: coarse)').matches && Math.min(screen.width,screen.height)<=600;
     function updateOrientation(){
+        const root=document.documentElement;
         const type=screen.orientation?.type;
-        const landscape=typeof window.orientation==='number'
-            ? Math.abs(window.orientation)===90
-            : type ? type.startsWith('landscape') : screen.width>screen.height;
-        document.documentElement.classList.toggle('phone-landscape',phone()&&landscape);
+        const legacy=typeof window.orientation==='number'?window.orientation:null;
+        const landscape=legacy!==null ? Math.abs(legacy)===90 : type ? type.startsWith('landscape') : screen.width>screen.height;
+        // A portrait lock can remain active while the handset is physically turned.
+        // Counter-rotate only when the actual layout viewport has also become landscape.
+        const rotated=phone() && landscape && window.innerWidth>window.innerHeight;
+        if(rotated){
+            const angle=legacy!==null?legacy:(screen.orientation?.angle??(type==='landscape-secondary'?270:90));
+            const reverse=angle===-90||angle===270;
+            root.style.setProperty('--portrait-turn',reverse?'90deg':'-90deg');
+            root.style.setProperty('--sheet-anchor',reverse?'0px':'100vw');
+            root.style.setProperty('--portrait-safe-top',reverse?'env(safe-area-inset-right)':'env(safe-area-inset-left)');
+            root.style.setProperty('--portrait-safe-bottom',reverse?'env(safe-area-inset-left)':'env(safe-area-inset-right)');
+            root.dataset.portraitTurn=reverse?'90':'-90';
+        }else delete root.dataset.portraitTurn;
+        root.classList.toggle('phone-landscape',rotated);
     }
     function requestPortrait(){
         if(phone() && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)){
@@ -2123,6 +2159,7 @@ update();
     screen.orientation?.addEventListener?.('change',updateOrientation);
     window.addEventListener('orientationchange',updateOrientation);
     window.addEventListener('resize',updateOrientation);
+    window.visualViewport?.addEventListener('resize',updateOrientation);
     window.addEventListener('pageshow',updateOrientation);
     updateOrientation();requestPortrait();
 })();
