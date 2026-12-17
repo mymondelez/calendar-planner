@@ -530,11 +530,41 @@ body:has(dialog[open]) .recapCottage .smoke,body:has(dialog[open]) .thermoLevel{
 html.phone-landscape #portraitNotice{display:flex}
 html.phone-landscape .container,html.phone-landscape dialog{visibility:hidden!important}
 html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-filter:none!important}
+
+/* Days opening: a single, deliberate tap unlocks the audio on iPhone. */
+#launchScreen {
+    position:fixed; inset:0; z-index:2147483646;
+    width:100%; height:100%; border:0; border-radius:0;
+    padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:26px; background:#000; color:#fff; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    opacity:1; transition:opacity .32s ease; filter:none;
+}
+#launchScreen[hidden]{display:none!important}
+#launchScreen:active{background:#000;filter:none;transform:none}
+#launchScreen:focus-visible{outline:2px solid #d5ef58;outline-offset:-10px}
+#launchScreen .launch-logo {
+    display:block; width:116px; height:116px; border-radius:27px;
+    box-shadow:0 12px 50px rgba(209,235,68,.10);
+    animation:daysLaunchLogo .78s cubic-bezier(.22,.71,.2,1) both;
+}
+#launchScreen .launch-hint {
+    font-size:14px; font-weight:500; letter-spacing:.025em; color:#a0a0a0;
+    animation:daysLaunchHint .65s .22s ease both;
+}
+#launchScreen.leaving{opacity:0;pointer-events:none}
+html.phone-landscape #launchScreen{visibility:hidden}
+@keyframes daysLaunchLogo {from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes daysLaunchHint {from{opacity:0}to{opacity:1}}
+html.stop #launchScreen,html.stop #launchScreen *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#launchScreen,#launchScreen *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+    <button id="launchScreen" type="button" aria-label="Apri Days"><img class="launch-logo" src="data:image/webp;base64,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" width="116" height="116" alt="Days"><span class="launch-hint">Tocca per entrare</span></button>
     <div id="portraitNotice" role="status"><svg viewBox="0 0 32 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="1" width="26" height="42" rx="6"/><path d="M12 37h8M12 7h8" stroke-linecap="round"/></svg>Ruota il telefono in verticale</div>
-    <div class="container">
+    <div class="container" inert>
         <div class="header">
             <h1 id="monthHeader">---</h1>
             <div class="header-controls">
@@ -929,6 +959,23 @@ ON</button></div>
         function playClose(){ feedback('close'); }
         function playSwipe(){ feedback('swipe'); }
         function closeWithSound(dialog){ playClose();dialog.close(); }
+        // One entry per loaded document, not on visibilitychange/pageshow.
+        const launchScreen=byId('launchScreen');
+        if(launchScreen){
+            let entered=false;
+            launchScreen.addEventListener('click',()=>{
+                if(entered)return;
+                entered=true;
+                launchScreen.dataset.entered='true';
+                // Both AudioContexts are resumed inside the real tap.
+                feedback.prepare('swipe');
+                playBip();
+                window.startDaysMusic?.();
+                document.querySelector('.container')?.removeAttribute('inert');
+                launchScreen.classList.add('leaving');
+                setTimeout(()=>{launchScreen.hidden=true},340);
+            });
+        }
         document.addEventListener('cancel',e=>{if(e.target?.tagName==='DIALOG')playClose()},true);
 
         function getEaster(y) {
@@ -2242,7 +2289,107 @@ update();
     updateOrientation();requestPortrait();
 })();
 </script>
-<script src="./days-ambience.js?v=4" defer></script>
+<!-- Inline so the first entry tap can unlock music immediately, including offline. -->
+<script>
+/* Days: quiet, foreground-only music. No third-party requests. */
+(()=>{
+ const URL='./days-base-32.mp3';
+ const LEVEL=0.10096, FADE_IN=.9, FADE_OUT=.4;
+ let ctx,buffer,loading,active,retiring,attemptedAt=-Infinity,leaving=false;
+ const musicButton=document.getElementById('musicToggle');
+ const soundButton=musicButton||document.getElementById('soundToggle');
+ function enabled(){
+  if(document.hidden||leaving)return false;
+  const launch=document.getElementById('launchScreen');
+  if(launch&&launch.dataset.entered!=='true')return false;
+  if(musicButton){return musicButton.getAttribute('aria-pressed')==='true'}
+  if(soundButton?.textContent==='Audio OFF'||soundButton?.textContent==='Attiva suoni')return false;
+  if(soundButton?.textContent==='Audio ON')return true;
+  try{return localStorage.getItem('planner_sounds_muted')!=='true'}catch{return true}
+ }
+ function release(item){
+  if(!item)return;
+  try{item.source.stop()}catch{}
+  try{item.source.disconnect();item.gain.disconnect()}catch{}
+ }
+ function stop(){
+  if(!active)return;
+  const item=active;active=null;
+  release(retiring);retiring=item;
+  try{
+   const t=ctx.currentTime,p=item.gain.gain;
+   if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);
+   else{p.cancelScheduledValues(t);p.setValueAtTime(p.value,t)}
+   p.linearRampToValueAtTime(0,t+FADE_OUT);
+   item.source.stop(t+FADE_OUT+.015);
+  }catch{release(item);retiring=null}
+ }
+ function play(){
+  if(!enabled()||!ctx||ctx.state!=='running'||!buffer||active)return;
+  release(retiring);retiring=null;
+  try{
+   const source=ctx.createBufferSource(),gain=ctx.createGain(),t=ctx.currentTime;
+   source.buffer=buffer;source.loop=true;
+   gain.gain.setValueAtTime(0,t);
+   gain.gain.linearRampToValueAtTime(LEVEL,t+FADE_IN);
+   source.connect(gain);gain.connect(ctx.destination);
+   const item={source,gain};
+   source.onended=()=>{
+    if(active===item)active=null;
+    if(retiring===item)retiring=null;
+    try{source.disconnect();gain.disconnect()}catch{}
+   };
+   active=item;source.start(t);
+  }catch{release(active);active=null}
+ }
+ function start(){
+  if(!enabled())return;
+  try{
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)return;
+   if(!ctx||ctx.state==='closed'){
+    release(active);release(retiring);active=retiring=null;
+    ctx=new Audio();buffer=null;loading=null;attemptedAt=-Infinity;
+    ctx.onstatechange=()=>{if(ctx?.state==='running')play()};
+   }
+   if(ctx.state!=='running')ctx.resume()?.then(play).catch(()=>{});
+   if(!buffer&&!loading&&Date.now()-attemptedAt>10000){
+    attemptedAt=Date.now();
+    const owner=ctx;
+    loading=fetch(URL,{cache:'force-cache',credentials:'same-origin'})
+     .then(res=>{if(!res.ok)throw Error('audio');return res.arrayBuffer()})
+     .then(bytes=>new Promise((resolve,reject)=>{
+      // Callback form works with older Safari too; handle promise rejection if returned.
+      try{owner.decodeAudioData(bytes,resolve,reject)?.then(resolve,reject)}catch(e){reject(e)}
+     }))
+     .then(decoded=>{
+      if(ctx!==owner)return;
+      buffer=decoded;play();
+     })
+     .catch(()=>{})
+     .finally(()=>{if(ctx===owner)loading=null});
+   }
+   play();
+  }catch{}
+ }
+ // A user action unlocks audio on browsers that prohibit sound on launch.
+ for(const type of ['pointerdown','touchend','click','keydown']){
+  document.addEventListener(type,()=>{if(enabled())start()},{capture:true,passive:true});
+ }
+ // Listen after the original toggle changes its stored preference.
+ soundButton?.addEventListener('click',()=>{if(enabled())start();else stop()});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)stop();
+  else{leaving=false;start()}
+ });
+ window.addEventListener('pagehide',()=>{leaving=true;stop()});
+ window.addEventListener('pageshow',()=>{leaving=false;start()});
+ window.addEventListener('online',()=>{attemptedAt=-Infinity;start()});
+ window.startDaysMusic=start;
+ start();
+})();
+
+</script>
 </body>
 </html>
 
