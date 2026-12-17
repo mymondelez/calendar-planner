@@ -111,8 +111,8 @@
         #retrySync:not([hidden]) { margin-top: 10px; }
         #modal { bottom: var(--keyboard, 0px); max-height: min(calc(100vh - env(safe-area-inset-top) - 8px), var(--visible-height, 95vh)); }
         .day.white { background: #fff; color: #000; }
-        .day.white-blend{background:linear-gradient(135deg,var(--base-color) 0%,var(--base-color) 31%,#fff 69%,#fff 100%)!important;color:#000;isolation:isolate}
-        .day.white-blend .water{-webkit-mask-image:linear-gradient(135deg,#000 21%,transparent 60%);mask-image:linear-gradient(135deg,#000 21%,transparent 60%)}
+        .day.white-blend{background:linear-gradient(135deg,var(--base-color) 0%,var(--base-color) 24%,#fff 61%,#fff 100%)!important;color:#000;isolation:isolate}
+        .day.white-blend .water{-webkit-mask-image:linear-gradient(135deg,#000 17%,transparent 52%);mask-image:linear-gradient(135deg,#000 17%,transparent 52%)}
         .day.white-blend .day-number,.day.white-blend .day-note{color:#000}
         .day.white-blend.dark-base .day-number,.day.white-blend.dark-base .day-note{text-shadow:0 0 2px #fff,0 0 3px #fff}
 
@@ -882,8 +882,9 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
         // Existing green days inherit SMART without an automatic write to the user's data.
         function dayLabel(entry, holiday) {
             if (entry?.note?.trim()) return entry.note;
-            if (entry?.color === 'green') return 'SMART';
-            if (entry?.color === 'mint') return 'SMART+';
+            const workColor=entry?.color==='white'&&validBaseColor(entry?.baseColor)?entry.baseColor:entry?.color;
+            if (workColor === 'green') return 'SMART';
+            if (workColor === 'mint') return 'SMART+';
             return holiday || '';
         }
 
@@ -1409,6 +1410,7 @@ function addSea(button,column){
             byId('noteCount').textContent = count > 8 ? 'Testo abbreviato in griglia' : count + ' / 8 visibili';
         }
         let originalHoliday = '';
+        let whiteFallback = '';
         let editedLabel = false;
         noteInput.oninput = () => { editedLabel = true; updateCount(); };
 
@@ -1450,21 +1452,32 @@ function addSea(button,column){
             }
             button.style.setProperty('--swatch', value === 'white' ? '#fff' : 'var(--' + value + ')');
             button.onclick = () => {
-                const previous = noteInput.value.trim();
+                const previous = noteInput.value.trim() || (selectedColor==='white'?whiteFallback:'');
+                const fromColor=selectedColor==='white'&&selectedBaseColor?selectedBaseColor:selectedColor;
                 const isDefault = !editedLabel && (
-                    (selectedColor === 'green' && previous === 'SMART') ||
-                    (selectedColor === 'mint' && previous === 'SMART+') ||
-                    (selectedColor === 'red' && previous === 'UFFICIO') ||
+                    (fromColor === 'green' && previous === 'SMART') ||
+                    (fromColor === 'mint' && previous === 'SMART+') ||
+                    (fromColor === 'red' && previous === 'UFFICIO') ||
                     (originalHoliday && previous === originalHoliday)
                 );
-                if (!previous || isDefault) {
-                    noteInput.value = value === 'green' ? 'SMART' : value === 'mint' ? 'SMART+' :
-                        value === 'red' && !originalHoliday ? 'UFFICIO' : originalHoliday;
-                    editedLabel = false;
-                }
                 if(value==='white'){
-                    if(selectedColor!=='white')selectedBaseColor=validBaseColor(selectedColor)?selectedColor:automaticBaseColor(selectedDate,originalHoliday);
-                }else selectedBaseColor=null;
+                    if(selectedColor!=='white'){
+                        selectedBaseColor=validBaseColor(selectedColor)?selectedColor:automaticBaseColor(selectedDate,originalHoliday);
+                        whiteFallback=previous;
+                        // Give the new white annotation a clean field; preserve the old text only if no replacement is entered.
+                        if(!editedLabel)noteInput.value='';
+                        noteInput.placeholder=whiteFallback?'Attuale: '+whiteFallback:'Es. Visita';
+                    }
+                }else{
+                    if (!previous || isDefault) {
+                        noteInput.value = value === 'green' ? 'SMART' : value === 'mint' ? 'SMART+' :
+                            value === 'red' && !originalHoliday ? 'UFFICIO' : originalHoliday;
+                        editedLabel = false;
+                    }else noteInput.value=previous;
+                    selectedBaseColor=null;
+                    whiteFallback='';
+                    noteInput.placeholder='Es. Viaggio';
+                }
                 selectedColor = value;
                 updateColorUI();
                 updateCount();
@@ -1483,6 +1496,8 @@ function addSea(button,column){
             detailsInput.value = ev.details || '';
             selectedColor = ev.color && Object.hasOwn(colors, ev.color) ? ev.color : 'none';
             selectedBaseColor=selectedColor==='white'&&validBaseColor(ev.baseColor)?ev.baseColor:null;
+            whiteFallback=selectedColor==='white'?noteInput.value.trim():'';
+            noteInput.placeholder='Es. Viaggio';
             updateColorUI();
             updateCount();
             drawBirthdayDay(getDateString(date).slice(5));
@@ -1495,7 +1510,7 @@ function addSea(button,column){
             const date = getDateString(selectedDate);
             const entry = {
                 color: clear || selectedColor === 'none' ? null : selectedColor,
-                note: clear ? null : (noteInput.value.trim() || null)
+                note: clear ? null : (noteInput.value.trim() || (selectedColor==='white'?whiteFallback:'') || null)
             };
             if(!clear && selectedColor==='white' && validBaseColor(selectedBaseColor))entry.baseColor=selectedBaseColor;
             if (!clear && detailsInput.value.trim()) entry.details = detailsInput.value;
