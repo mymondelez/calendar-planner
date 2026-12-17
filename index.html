@@ -307,7 +307,7 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 <fieldset>
 <legend>Località meteo</legend>
 <label><input name="location" type="radio" value="torino" checked>Torino <small>Predefinita</small></label>
-<label><input name="location" type="radio" value="auto">Posizione automatica</label>
+<label><input name="location" type="radio" value="auto">Geolocalizzazione</label>
 <label><input name="location" type="radio" value="manual">Scegli una località</label>
 </fieldset>
 <form id="searchCity" hidden>
@@ -319,8 +319,8 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 
 <button type="button" id="motion">Disabilita animazioni</button>
 <button type="button" id="soundToggle" aria-describedby="soundHelp">Disattiva suoni</button>
-<p id="soundHelp">Il comando vale per il bip e per le voci dei colori.</p>
-<p class="source">In modalità automatica le coordinate arrotondate a due decimali vengono inviate a Open-Meteo per le previsioni e a <a href="https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free" target="_blank" rel="noopener noreferrer">BigDataCloud</a> per il nome della città. BigDataCloud usa anche l’indirizzo IP per migliorare la geolocalizzazione. La ricerca manuale invia a Open-Meteo il nome cercato.</p>
+<p id="soundHelp">Vale per tutti i bip, incluso OPT, e per le voci dei colori.</p>
+<p class="source">Con la geolocalizzazione le coordinate arrotondate a due decimali vengono inviate a Open-Meteo per le previsioni e a <a href="https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free" target="_blank" rel="noopener noreferrer">BigDataCloud</a> per il nome della città. BigDataCloud usa anche l’indirizzo IP per migliorare la geolocalizzazione. La ricerca manuale invia a Open-Meteo il nome cercato.</p>
 <p class="source">Previsioni e ricerca · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Località da GeoNames</p>
 </dialog>
 <dialog id="modal" aria-labelledby="modalDate">
@@ -1033,7 +1033,7 @@ function setMode(mode){
  results.replaceChildren();searchId++;
  info.textContent='Località attiva · '+place.textContent;
 }
-opt.onclick=()=>{setMode(location.mode);opts.showModal();opts.scrollTop=0;opt.setAttribute('aria-expanded','true')};
+opt.onclick=()=>{playBip();setMode(location.mode);opts.showModal();opts.scrollTop=0;opt.setAttribute('aria-expanded','true')};
 opts.onclose=()=>{opt.setAttribute('aria-expanded','false');searchId++};
 byId('closeOpt').onclick=()=>opts.close();
 opts.onclick=e=>{if(e.target===opts&&e.clientY<opts.getBoundingClientRect().top)opts.close()};
@@ -1143,7 +1143,15 @@ async function resolveCity(lat,lon){
  }catch{}
  return '';
 }
+let weatherDeferred=false;
+function deferWhenHidden(){
+ if(!document.hidden)return false;
+ weatherDeferred=true;
+ return true;
+}
 async function update(){
+ if(deferWhenHidden())return;
+ weatherDeferred=false;
  const id=++generation,p=location,key=JSON.stringify(p),automatic=p.mode==='auto';
  lastAttempt=Date.now();
  const stored=read(cacheKey);
@@ -1163,7 +1171,7 @@ async function update(){
  try{
   if(navigator.onLine===false)throw Error();
   const {lat,lon}=automatic?await position():p;
-  if(id!==generation)return;
+  if(id!==generation||deferWhenHidden())return;
   // Do not label a cached forecast with the new city's name.
   if(automatic)resolveCity(lat,lon).then(name=>{
    if(id!==generation||!name||(failed&&cache))return;
@@ -1197,7 +1205,7 @@ async function update(){
 refresh.onclick=update;
 window.addEventListener('online',update);
 function resume(){
- if(!document.hidden && (Date.now()-lastAttempt>(location.mode==='auto'?60000:900000) || (Date.now()-lastAttempt>30000&&forecast[0]?.date!==today())))update();
+ if(!document.hidden && (weatherDeferred || Date.now()-lastAttempt>(location.mode==='auto'?60000:900000) || (Date.now()-lastAttempt>30000&&forecast[0]?.date!==today())))update();
 }
 document.addEventListener('visibilitychange',resume);
 window.addEventListener('pageshow',resume);
