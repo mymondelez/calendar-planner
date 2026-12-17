@@ -1937,6 +1937,8 @@ applyMotion();
 const saved=read(prefKey);
 let location=saved?.mode==='manual'&&valid(saved)?saved:saved?.mode==='auto'?{mode:'auto',name:'Posizione attuale'}:home;
 let generation=0,searchId=0,lastAttempt=0,forecast=[],timezone='Europe/Rome';
+ // The forecast follows real dates, independently of the displayed calendar month.
+ let selectedForecastDate=null;
 const week=byId('forecast'),detail=byId('detail'),refresh=byId('refresh'),stamp=byId('stamp');
 function today(zone=timezone){return new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(new Date())}
 function setMode(mode){
@@ -1950,6 +1952,7 @@ opts.onclose=()=>{opt.setAttribute('aria-expanded','false');searchId++};
 byId('closeOpt').onclick=()=>{playBip();opts.close()};
 opts.onclick=e=>{if(e.target===opts&&e.clientY<opts.getBoundingClientRect().top)opts.close()};
 function choose(p){
+ if(JSON.stringify(p)!==JSON.stringify(location))selectedForecastDate=null;
  location=p;
  const ok=store(prefKey,p);
  opts.close();update();
@@ -2029,7 +2032,7 @@ function drawWeather(index=0){
  for(const b of week.children)b.setAttribute('aria-pressed',String(b===button));
  detail.textContent=short+' '+fmt(d,{day:'numeric',month:'short'})+' · '+description;
  };
- button.onclick=()=>{playBip();select()};
+ button.onclick=()=>{playBip();selectedForecastDate=date;select()};
  if(i===index)selectInitial=select;
  week.append(button);
  });
@@ -2038,7 +2041,8 @@ function drawWeather(index=0){
 const matches=rows=>Array.isArray(rows)&&rows.length===7&&rows.every(f=>f&&/^\d{4}-\d{2}-\d{2}$/.test(f.date)&&Number.isFinite(Date.parse(f.date))&&[f.code,f.hi,f.lo].every(Number.isFinite));
 function show(data,prefix){
  timezone=data.zone;forecast=data.rows;
- drawWeather(Math.max(0,forecast.findIndex(f=>f.date===today())));
+ const selected=forecast.findIndex(f=>f.date===selectedForecastDate&&f.date>=today());
+ drawWeather(selected>=0?selected:Math.max(0,forecast.findIndex(f=>f.date===today())));
  const when=new Date(data.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  stamp.textContent=prefix+' · '+when;
 }
