@@ -685,7 +685,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 <div class="wxfoot"><span id="stamp" role="status"></span><button id="refresh" aria-label="Aggiorna il meteo da Open-Meteo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10A9 9 0 1 0 20 16M21 4V10H15"/></svg><span id="updated">Aggiorna</span></button></div>
 
 <div class="toggles"><button type="button" id="motion">Disabilita animazioni</button>
-<button type="button" id="soundToggle">Disattiva suoni</button></div>
+<button type="button" id="soundToggle" aria-pressed="true" aria-label="Audio">Audio ON</button></div>
 </dialog>
 <dialog id="modal" aria-labelledby="modalDate">
         <div class="sheet-top">
@@ -785,7 +785,8 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
             let muted=false;
             try { muted=localStorage.getItem(muteKey)==='true'; } catch {}
             function paintSound(){
-                soundButton.textContent=muted?'Attiva suoni':'Disattiva suoni';
+                soundButton.textContent=muted?'Audio OFF':'Audio ON';
+                soundButton.setAttribute?.('aria-pressed',String(!muted));
             }
             soundButton.onclick=()=>{
                 muted=!muted;
@@ -858,7 +859,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
                             current.source.stop(start);
                         }catch{}
                     }
-                    gain.gain.value=1;
+                    gain.gain.value=key==='bip'?1:.65;
                     source.connect(gain);gain.connect(ctx.destination);
                     current={source,gain};
                     source.onended=()=>{
@@ -2185,7 +2186,7 @@ update();
     updateOrientation();requestPortrait();
 })();
 </script>
-<script src="./days-ambience.js" defer></script>
+<script src="./days-ambience.js?v=2" defer></script>
 </body>
 </html>
 
