@@ -111,6 +111,11 @@
         #retrySync:not([hidden]) { margin-top: 10px; }
         #modal { bottom: var(--keyboard, 0px); max-height: min(calc(100vh - env(safe-area-inset-top) - 8px), var(--visible-height, 95vh)); }
         .day.white { background: #fff; color: #000; }
+        .day.white-blend{background:linear-gradient(135deg,var(--base-color) 0%,var(--base-color) 31%,#fff 69%,#fff 100%)!important;color:#000;isolation:isolate}
+        .day.white-blend .water{-webkit-mask-image:linear-gradient(135deg,#000 21%,transparent 60%);mask-image:linear-gradient(135deg,#000 21%,transparent 60%)}
+        .day.white-blend .day-number,.day.white-blend .day-note{color:#000}
+        .day.white-blend.dark-base .day-number,.day.white-blend.dark-base .day-note{text-shadow:0 0 2px #fff,0 0 3px #fff}
+
         .day.is-today { outline: 2px solid #fff; outline-offset: 0; box-shadow: inset 0 0 0 1px #000; }
         .day.has-details::after {
             content: ""; position: absolute; right: 4px; top: 5px; width: 9px; height: 7px;
@@ -562,21 +567,21 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
   <div class="panelHead"><h2 id="plusTitle">Riepilogo</h2><span id="totalsYear"></span></div>
   <div class="annualTotals">
     <div class="plusTotalCard">
-      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="recapCottage"><rect x="1" y="1" width="22" height="22" rx="6" fill="var(--green)"/><g transform="translate(4 1)">
+      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="recapCottage"><g transform="translate(4 1)">
   <g fill="#fff" stroke="#16462c" stroke-opacity=".8" stroke-width=".48" stroke-linejoin="round">
    <path class="smoke" d="M-1.85 1.6a1.25 1.25 0 0 1-.55-2.37A1.6 1.6 0 0 1 .1-1.9a1.45 1.45 0 0 1 2.05 1.05 1.25 1.25 0 0 1-.3 2.45Z"/>
    <path class="smoke" d="M-1.85 1.6a1.25 1.25 0 0 1-.55-2.37A1.6 1.6 0 0 1 .1-1.9a1.45 1.45 0 0 1 2.05 1.05 1.25 1.25 0 0 1-.3 2.45Z"/>
   </g>
-  <rect x="11.1" y="6.8" width="2.8" height="6" rx=".45" fill="#15283a"/>
+  <rect x="11.1" y="6.8" width="2.8" height="6" rx=".45" fill="#c6d6e5"/>
   <path fill="#fffbed" d="M2.1 12.7L8 7.6l5.9 5.1v6.2q0 1.1-1.1 1.1H3.2q-1.1 0-1.1-1.1Z"/>
   <path fill="#15283a" d="M6.1 20v-4.3q0-.8.8-.8h2.2q.8 0 .8.8V20Z"/>
-  <path fill="none" stroke="#15283a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" d="M1.2 13.1 8 7.2l6.8 5.9"/>
+  <path fill="none" stroke="#a6c4df" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" d="M1.2 13.1 8 7.2l6.8 5.9"/>
  </g></svg>SMART+</div>
       <strong id="plusTotal" class="totalValue" aria-live="polite">0</strong>
       <span class="totalUnit" id="totalUnit">Giorni inseriti</span>
     </div>
     <div class="plusTotalCard sickTotalCard">
-      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#fff"/><path d="M9 5a3 3 0 0 1 6 0v9.3a5 5 0 1 1-6 0z" fill="#f3f5f7" stroke="#243445" stroke-width="1.6" stroke-linejoin="round"/><rect class="thermoLevel" x="10.65" y="4.3" width="2.7" height="12.2" rx="1.2" fill="#f04438"/><circle cx="12" cy="17.6" r="2.8" fill="#f04438"/><path d="M16.4 6.5h2.6m-2.6 3.2h1.8m-1.8 3.2H19" stroke="#68727e" stroke-width="1.1" stroke-linecap="round"/></svg>MUTUA</div>
+      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v9.3a5 5 0 1 1-6 0z" fill="#f3f5f7" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><rect class="thermoLevel" x="10.65" y="4.3" width="2.7" height="12.2" rx="1.2" fill="#f04438"/><circle cx="12" cy="17.6" r="2.8" fill="#f04438"/><path d="M16.4 6.5h2.6m-2.6 3.2h1.8m-1.8 3.2H19" stroke="#e1e6eb" stroke-width="1.1" stroke-linecap="round"/></svg>MUTUA</div>
       <strong id="sickTotal" class="totalValue" aria-live="polite">0</strong>
       <span class="totalUnit" id="sickUnit">Giorni inseriti</span>
     </div>
@@ -715,9 +720,12 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
             red:'Rosso', yellow:'Giallo', green:'Verde', mint:'Verde chiaro · SMART+',
             blue:'Azzurro', white:'Bianco', none:'Automatico'
         };
+        const splitColors={red:'var(--red)',yellow:'var(--yellow)',green:'var(--green)',mint:'var(--mint)',blue:'var(--blue)','yellow-faded':'#334000'};
+        const validBaseColor=c=>typeof c==='string'&&Object.hasOwn(splitColors,c);
+        const baseColorName=c=>c==='yellow-faded'?'Giallo attenuato':colors[c];
         let db, currentUser, dayEvents = {};
         let currentDate = new Date(); currentDate.setDate(1);
-        let selectedDate = null, selectedColor = 'none';
+        let selectedDate = null, selectedColor = 'none', selectedBaseColor = null;
 
         // Embedded mono PCM avoids requests and network latency at the first tap.
         const feedback = (() => {
@@ -1140,7 +1148,7 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
     // Count each saved date once in the displayed year, including MUTUA on nonworking days.
     const prefixYear=String(year)+'-';
     const annualEntries=Object.entries(dayEvents).filter(([date])=>date.startsWith(prefixYear));
-    const total=annualEntries.filter(([,ev])=>ev?.color==='mint').length;
+    const total=annualEntries.filter(([,ev])=>ev?.color==='mint'||(ev?.color==='white'&&ev.baseColor==='mint')).length;
     const sick=annualEntries.filter(([,ev])=>typeof ev?.note==='string' && /\bMUTUA\b/i.test(ev.note)).length;
     byId('plusTotal').textContent=String(total);
     byId('sickTotal').textContent=String(sick);
@@ -1258,10 +1266,17 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                 }
 
                 const color = userEv?.color;
+                const baseColor = color==='white'&&validBaseColor(userEv?.baseColor)?userEv.baseColor:null;
+                const iconColor = baseColor || color;
                 const label = dayLabel(userEv, hName);
                 if (color && Object.hasOwn(colors, color) && color !== 'none') {
                     dayEl.classList.add(color === 'yellow' ? 'manual-yellow' : color);
 
+                }
+                if(baseColor){
+                    dayEl.classList.add('white-blend');
+                    if(baseColor==='yellow-faded')dayEl.classList.add('dark-base');
+                    dayEl.style.setProperty('--base-color',splitColors[baseColor]);
                 }
                 if (userEv?.details) dayEl.classList.add('has-details');
                 const number = document.createElement('span');
@@ -1270,9 +1285,9 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                 const text = document.createElement('span');
                 text.className = 'day-note';
                 text.textContent = label;
-                if(color==='blue' && !dayEl.disabled) addSea(dayEl,i%7);
-                if(color==='red' && !dayEl.disabled) addFlame(dayEl,i);
-                if((color==='green' || color==='mint') && !dayEl.disabled) addCottage(dayEl,i);
+                if(iconColor==='blue' && !dayEl.disabled) addSea(dayEl,i%7);
+                if(iconColor==='red' && !dayEl.disabled) addFlame(dayEl,i);
+                if((iconColor==='green' || iconColor==='mint') && !dayEl.disabled) addCottage(dayEl,i);
                 const people = birthdays.filter(b=>b.date===dStr.slice(5));
                 if (people.length) {
                     dayEl.classList.add('has-bday');
@@ -1281,7 +1296,7 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                 }
                 dayEl.append(number, text);
                 dayEl.setAttribute('aria-label', [iterDate.toLocaleDateString('it-IT', {dateStyle:'long'}),
-                    label, colors[color], people.length && 'Compleanno di '+people.map(b=>b.name).join(' e '), userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
+                    label, baseColor ? baseColorName(baseColor)+' e Bianco' : colors[color], people.length && 'Compleanno di '+people.map(b=>b.name).join(' e '), userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
                 if (iterDate.getMonth() === m) dayEl.onclick = () => { playBip(); openModal(iterDate, hName); };
                 container.appendChild(dayEl);
                 // Animate all 42 visible calendar cells in their grid order.
@@ -1397,8 +1412,16 @@ function addSea(button,column){
         let editedLabel = false;
         noteInput.oninput = () => { editedLabel = true; updateCount(); };
 
+        function automaticBaseColor(date,holiday){
+            if(holiday)return 'yellow';
+            const weekday=date?.getDay();
+            if([0,1,5,6].includes(weekday))return date.getFullYear()>=2028?'yellow':'yellow-faded';
+            if(weekday===4)return 'yellow-faded';
+            return null;
+        }
         function updateColorUI() {
-            byId('colorName').textContent = colors[selectedColor];
+            byId('colorName').textContent = selectedColor==='white'&&selectedBaseColor
+                ? baseColorName(selectedBaseColor)+' + Bianco' : colors[selectedColor];
             document.querySelectorAll('.color-opt').forEach(button => {
                 button.setAttribute('aria-pressed', String(button.dataset.color === selectedColor));
             });
@@ -1439,6 +1462,9 @@ function addSea(button,column){
                         value === 'red' && !originalHoliday ? 'UFFICIO' : originalHoliday;
                     editedLabel = false;
                 }
+                if(value==='white'){
+                    if(selectedColor!=='white')selectedBaseColor=validBaseColor(selectedColor)?selectedColor:automaticBaseColor(selectedDate,originalHoliday);
+                }else selectedBaseColor=null;
                 selectedColor = value;
                 updateColorUI();
                 updateCount();
@@ -1456,6 +1482,7 @@ function addSea(button,column){
             noteInput.value = dayLabel(ev, hName);
             detailsInput.value = ev.details || '';
             selectedColor = ev.color && Object.hasOwn(colors, ev.color) ? ev.color : 'none';
+            selectedBaseColor=selectedColor==='white'&&validBaseColor(ev.baseColor)?ev.baseColor:null;
             updateColorUI();
             updateCount();
             drawBirthdayDay(getDateString(date).slice(5));
@@ -1470,6 +1497,7 @@ function addSea(button,column){
                 color: clear || selectedColor === 'none' ? null : selectedColor,
                 note: clear ? null : (noteInput.value.trim() || null)
             };
+            if(!clear && selectedColor==='white' && validBaseColor(selectedBaseColor))entry.baseColor=selectedBaseColor;
             if (!clear && detailsInput.value.trim()) entry.details = detailsInput.value;
             if (commitDates({[date]: entry})) {
                 closeModal();
@@ -1496,7 +1524,7 @@ function addSea(button,column){
 
         function hasEntry(ev) { return Boolean(ev?.color || ev?.note || ev?.details); }
         function sameEntry(a, b) {
-            return ['color','note','details'].every(field => (a?.[field] || null) === (b?.[field] || null));
+            return ['color','note','details','baseColor'].every(field => (a?.[field] || null) === (b?.[field] || null));
         }
 
         // A single, completed horizontal gesture changes the month once.
@@ -1538,9 +1566,10 @@ function addSea(button,column){
                 // Elimina salva una coppia di valori null. Non contarla come appuntamento.
                 if (hasEntry(event) || hasEntry(saved)) dateCount++;
             }
+            const splitBackup=[...Object.values(events),...Object.values(localConflicts)].some(ev=>ev?.color==='white'&&validBaseColor(ev.baseColor));
             return {
-                format: 'calendar-planner', version: birthdays.length ? 3 : 2,
-                ...(birthdays.length ? {birthdays:readBirthdays()} : {}), exportedAt: new Date().toISOString(),
+                format: 'calendar-planner', version: splitBackup ? 4 : birthdays.length ? 3 : 2,
+                ...(splitBackup || birthdays.length ? {birthdays:readBirthdays()} : {}), exportedAt: new Date().toISOString(),
                 cloudState: backupCloudState, dateCount, events, localConflicts
             };
         }
@@ -1613,21 +1642,22 @@ function addSea(button,column){
         function validateBackup(raw) {
             const backup = JSON.parse(raw);
             const isMap = v => v && typeof v === 'object' && !Array.isArray(v);
-            if (backup?.format !== 'calendar-planner' || ![1, 2, 3].includes(backup.version) ||
+            if (backup?.format !== 'calendar-planner' || ![1, 2, 3, 4].includes(backup.version) ||
                 !isMap(backup.events) || !isMap(backup.localConflicts)) throw Error('Formato');
             for (const map of [backup.events, backup.localConflicts]) {
                 for (const [key, ev] of Object.entries(map)) {
                     if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < '2026-01-01' ||
                         new Date(key + 'T00:00:00Z').toISOString().slice(0, 10) !== key ||
                         !isMap(ev) || !Object.hasOwn(backup.events, key) ||
-                        Object.keys(ev).some(field => !['color','note','details'].includes(field)) ||
+                        Object.keys(ev).some(field => !['color','note','details','baseColor'].includes(field)) ||
                         !(ev.color === null || (typeof ev.color === 'string' && ev.color !== 'none' && Object.hasOwn(colors, ev.color))) ||
                         !(ev.note === null || typeof ev.note === 'string') ||
-                        !(ev.details == null || typeof ev.details === 'string')) throw Error('Dati');
+                        !(ev.details == null || typeof ev.details === 'string') ||
+                        (Object.hasOwn(ev,'baseColor') && !(ev.color==='white'&&validBaseColor(ev.baseColor)))) throw Error('Dati');
                 }
             }
             const total = Object.keys(backup.events).filter(k => hasEntry(backup.events[k]) || hasEntry(backup.localConflicts[k])).length;
-            if(backup.version===3) backup.birthdays=checkBirthdays(backup.birthdays);
+            if(backup.version===3 || backup.version===4) backup.birthdays=checkBirthdays(backup.birthdays);
             else delete backup.birthdays;
             if ((!total && !backup.birthdays?.length) || total !== backup.dateCount) throw Error('Conteggio');
             return backup;
