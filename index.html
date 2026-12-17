@@ -88,7 +88,7 @@
             color: #fff; 
         }
 
-        .day.holiday-yellow { background-color: var(--yellow) !important; color: #000; }
+        .day.holiday-yellow, .day.auto-yellow { background-color: var(--yellow) !important; color: #000; }
         .day.red { background: var(--red) !important; color: #000; }
         .day.green { background: var(--green) !important; color: #000; }
         .day.blue { background: var(--blue) !important; color: #000; }
@@ -1212,6 +1212,9 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
 
                 if (hName && !userEv?.color) {
                     dayEl.classList.add('holiday-yellow');
+                }
+                else if (iterDate.getFullYear() >= 2028 && !userEv?.color && [1, 5, 6, 0].includes(dayOfWeek)) {
+                    dayEl.classList.add('auto-yellow');
                 }
                 else if (iterDate.getMonth() === m && !userEv?.color) {
                     if ([1, 5, 6, 0].includes(dayOfWeek)) dayEl.classList.add('fixed-day-bg');
