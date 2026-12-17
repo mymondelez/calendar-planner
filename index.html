@@ -315,11 +315,11 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 @media(max-width:365px){.day>.cakeArt{width:28%;top:3%}.day.has-bday.has-details::after{width:14%;right:3%}}
 /* A small, continuous sway inside the original birthday icon; only the date cell animates. */
 .day>.cakeArt{overflow:visible}
-html:not(.stop) .day>.cakeArt .cakeMotion{
+html:not(.stop) .day>.cakeArt .cakeMotion,html:not(.stop) #peopleTitle .cakeMotion{
  transform-box:view-box;transform-origin:50% 68%;
  animation:cakeSway 2.6s ease-in-out infinite;
 }
-html:not(.stop) .day>.cakeArt .wick{
+html:not(.stop) .day>.cakeArt .wick,html:not(.stop) #peopleTitle .wick{
  transform-box:fill-box;transform-origin:50% 90%;
  animation:candleFlicker 1.35s ease-in-out infinite;
 }
@@ -335,7 +335,9 @@ html:not(.stop) .day>.cakeArt .wick{
  70%{transform:scale(.84,1.04) rotate(-4deg)}
 }
 body:has(dialog[open]) .day>.cakeArt .cakeMotion,
-body:has(dialog[open]) .day>.cakeArt .wick{animation-play-state:paused}
+body:has(dialog[open]) .day>.cakeArt .wick,
+body:has(dialog[open]) #peopleTitle .cakeMotion,body:has(dialog[open]) #peopleTitle .wick{animation-play-state:paused}
+#peopleTitle .cakeArt{overflow:visible}
 /* Pulse the whole tile and its cake in phase, independent of the day's fill. */
 html:not(.stop) .day.birthday-now{
  --pulse-high:1;--pulse-low:.52;
@@ -538,7 +540,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
  <div id="panelNav" role="group" aria-label="Pagine del riepilogo">
   <button type="button" id="showWeather" aria-controls="weatherSection" aria-pressed="true">Meteo</button>
   <button type="button" id="showPeople" aria-controls="peopleSection" aria-pressed="false">Compleanni</button>
-  <button type="button" id="showTotal" aria-controls="recap" aria-pressed="false">SMART+</button>
+  <button type="button" id="showTotal" aria-controls="recap" aria-pressed="false">Counter</button>
  </div>
   <button type="button" id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
 </div>
@@ -553,19 +555,21 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 </section>
 <section id="peopleSection" hidden class="panelSection" aria-labelledby="peopleTitle">
   <div class="panelHead"><h2 id="peopleTitle"><svg viewBox="0 0 20 21" aria-hidden="true" focusable="false" class="cakeArt">
+ <g class="cakeMotion">
  <path d="M10 5V11" stroke="#241934" stroke-width="4"/><path d="M10 5V10" stroke="#fff" stroke-width="2"/>
- <path class="wick" fill="#ffcf34" stroke="#63242f" stroke-width="1" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
+ <path class="wick" fill="#fff15f" stroke="#63242f" stroke-width=".95" d="M10.5.6C10 2.4 7.8 2.6 7.8 4.7a2.3 2.3 0 0 0 4.6-.1c0-1.6-1.3-2.8-1.9-4Z"/>
  <g stroke="#28182d" stroke-width="1.4" stroke-linejoin="round">
  <rect x="2.1" y="9.5" width="15.8" height="9.8" rx="2" fill="#ff6793"/>
  <path stroke="#fff3d4" d="M2.8 16h14.4"/>
  <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
  <path stroke-linecap="round" d="M1 19.5h18"/>
  </g>
+ </g>
 </svg> Compleanni</h2><span id="peopleMonth"></span></div>
   <div id="monthPeople"></div>
  </section>
 <section id="recap" class="panelSection" aria-labelledby="plusTitle" hidden>
-  <div class="panelHead"><h2 id="plusTitle">Riepilogo</h2></div>
+  <div class="panelHead"><h2 id="plusTitle">Counter</h2></div>
   <div class="annualTotals">
     <div class="plusTotalCard">
       <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="recapCottage"><g transform="translate(4 -1.5)">
