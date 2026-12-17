@@ -729,6 +729,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
         const validBaseColor=c=>typeof c==='string'&&Object.hasOwn(splitColors,c);
         const manualBaseColor=c=>validBaseColor(c)&&c!=='yellow-faded';
         const baseColorName=c=>c==='yellow-faded'?'Giallo attenuato':colors[c];
+        const isSickNote=note=>typeof note==='string' && /\bMUTUA\b/i.test(note);
         let db, currentUser, dayEvents = {};
         let currentDate = new Date(); currentDate.setDate(1);
         let selectedDate = null, selectedColor = 'none', selectedBaseColor = null;
@@ -1155,8 +1156,8 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
     // Count each saved date once in the displayed year, including MUTUA on nonworking days.
     const prefixYear=String(year)+'-';
     const annualEntries=Object.entries(dayEvents).filter(([date])=>date.startsWith(prefixYear));
-    const total=annualEntries.filter(([,ev])=>ev?.color==='mint'||(ev?.color==='white'&&ev.baseColor==='mint')).length;
-    const sick=annualEntries.filter(([,ev])=>typeof ev?.note==='string' && /\bMUTUA\b/i.test(ev.note)).length;
+    const total=annualEntries.filter(([,ev])=>!isSickNote(ev?.note)&&(ev?.color==='mint'||(ev?.color==='white'&&ev.baseColor==='mint'))).length;
+    const sick=annualEntries.filter(([,ev])=>isSickNote(ev?.note)).length;
     byId('plusTotal').textContent=String(total);
     byId('sickTotal').textContent=String(sick);
     byId('totalUnit').textContent='Giorni inseriti · '+year;
@@ -1249,6 +1250,9 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                 const dayOfWeek = iterDate.getDay();
                 const hName = (iterDate.getFullYear() === y ? holidays : getHolidays(iterDate.getFullYear()))[dStr];
                 const userEv = dayEvents[dStr];
+                // Sick days take visual precedence, including previously saved entries.
+                const sickDay = isSickNote(userEv?.note);
+                const color = sickDay ? 'white' : userEv?.color;
 
                 const dayEl = document.createElement('button');
                 dayEl.type = 'button';
@@ -1260,19 +1264,18 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                     dayEl.setAttribute('aria-current','date');
                 }
 
-                if (hName && !userEv?.color) {
+                if (hName && !color) {
                     dayEl.classList.add('holiday-yellow');
                 }
-                else if (iterDate.getFullYear() >= 2028 && !userEv?.color && [1, 5, 6, 0].includes(dayOfWeek)) {
+                else if (iterDate.getFullYear() >= 2028 && !color && [1, 5, 6, 0].includes(dayOfWeek)) {
                     dayEl.classList.add('auto-yellow');
                 }
-                else if (iterDate.getMonth() === m && !userEv?.color) {
+                else if (iterDate.getMonth() === m && !color) {
                     if ([1, 5, 6, 0].includes(dayOfWeek)) dayEl.classList.add('fixed-day-bg');
                     if (dayOfWeek === 4) dayEl.classList.add('fixed-day-half');
                 }
 
-                const color = userEv?.color;
-                const baseColor = color==='white'&&manualBaseColor(userEv?.baseColor)?userEv.baseColor:null;
+                const baseColor = !sickDay&&color==='white'&&manualBaseColor(userEv?.baseColor)?userEv.baseColor:null;
                 const iconColor = baseColor || color;
                 const label = dayLabel(userEv, hName);
                 if (color && Object.hasOwn(colors, color) && color !== 'none') {
@@ -1418,13 +1421,15 @@ function addSea(button,column){
         let originalHoliday = '';
         let whiteFallback = '';
         let editedLabel = false;
-        noteInput.oninput = () => { editedLabel = true; updateCount(); };
+        noteInput.oninput = () => { editedLabel = true; updateCount(); updateColorUI(); };
 
         function updateColorUI() {
-            byId('colorName').textContent = selectedColor==='white'&&selectedBaseColor
-                ? baseColorName(selectedBaseColor)+' + Bianco' : colors[selectedColor];
+            const sick=isSickNote(noteInput.value.trim() || (selectedColor==='white'?whiteFallback:''));
+            const displayedColor=sick?'white':selectedColor;
+            byId('colorName').textContent = !sick&&selectedColor==='white'&&selectedBaseColor
+                ? baseColorName(selectedBaseColor)+' + Bianco' : colors[displayedColor];
             document.querySelectorAll('.color-opt').forEach(button => {
-                button.setAttribute('aria-pressed', String(button.dataset.color === selectedColor));
+                button.setAttribute('aria-pressed', String(button.dataset.color === displayedColor));
             });
         }
         for (const [value, name] of Object.entries(colors)) {
@@ -1511,7 +1516,8 @@ function addSea(button,column){
                 color: clear || selectedColor === 'none' ? null : selectedColor,
                 note: clear ? null : (noteInput.value.trim() || (selectedColor==='white'?whiteFallback:'') || null)
             };
-            if(!clear && selectedColor==='white' && manualBaseColor(selectedBaseColor))entry.baseColor=selectedBaseColor;
+            if(!clear && isSickNote(entry.note))entry.color='white';
+            else if(!clear && selectedColor==='white' && manualBaseColor(selectedBaseColor))entry.baseColor=selectedBaseColor;
             if (!clear && detailsInput.value.trim()) entry.details = detailsInput.value;
             if (commitDates({[date]: entry})) {
                 closeModal();
