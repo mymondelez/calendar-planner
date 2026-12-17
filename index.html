@@ -445,7 +445,7 @@ body:has(dialog[open]) .color-opt .ember *,body:has(dialog[open]) .color-opt .co
 .plusTotalCard{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0;min-height:109px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;padding:9px 12px;color:var(--mint)}
 .plusTotalCard.sickTotalCard{color:#fff}
 .totalHeading{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.2;font-weight:700;color:#fff;white-space:nowrap}
-.totalHeading svg{width:20px;height:20px;flex:none}
+.totalHeading svg{display:block;width:20px;height:20px;flex:none;align-self:center;overflow:visible}
 .recapCottage .smoke{opacity:0;transform-box:view-box;transform-origin:0 0}
 html:not(.stop) .recapCottage .smoke{animation:chimney 1.8s linear infinite}
 html:not(.stop) .recapCottage .smoke+.smoke{animation-delay:-.9s}
@@ -567,7 +567,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
   <div class="panelHead"><h2 id="plusTitle">Riepilogo</h2><span id="totalsYear"></span></div>
   <div class="annualTotals">
     <div class="plusTotalCard">
-      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="recapCottage"><g transform="translate(4 1)">
+      <div class="totalHeading"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="recapCottage"><g transform="translate(4 -1.5)">
   <g fill="#fff" stroke="#16462c" stroke-opacity=".8" stroke-width=".48" stroke-linejoin="round">
    <path class="smoke" d="M-1.85 1.6a1.25 1.25 0 0 1-.55-2.37A1.6 1.6 0 0 1 .1-1.9a1.45 1.45 0 0 1 2.05 1.05 1.25 1.25 0 0 1-.3 2.45Z"/>
    <path class="smoke" d="M-1.85 1.6a1.25 1.25 0 0 1-.55-2.37A1.6 1.6 0 0 1 .1-1.9a1.45 1.45 0 0 1 2.05 1.05 1.25 1.25 0 0 1-.3 2.45Z"/>
