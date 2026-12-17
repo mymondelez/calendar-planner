@@ -37,7 +37,7 @@
             display: flex; flex-direction: column; 
             height: 100vh; height: 100dvh; max-width: 640px; margin: auto;
             padding-top: env(safe-area-inset-top); 
-            overflow-y: auto; /* Le sei righe e il backup restano raggiungibili anche in orizzontale. */
+            overflow-y: auto; /* Le sei righe e il meteo restano raggiungibili anche in orizzontale. */
         }
 
         /* HEADER: Mese sopra, Anno sotto */
@@ -175,38 +175,36 @@
             .day-note { bottom: 1px; }
             .day[data-symbol]::before { font-size: 9px; }
         }
-    :root{--text-secondary:#b9bac1}
 body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 .container{max-width:480px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
-.header{padding:clamp(12px,2.4vh,24px) 15px}
-.calendar-wrapper{padding-bottom:0;flex:0 0 auto}
-.days{grid-auto-rows:clamp(45px, calc((min(100dvh,875px) - 438px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),84px)}
-.day{aspect-ratio:auto}
-.day-number{font-size:clamp(17px,5.1vw,22px)}
-.day-note{font-size:clamp(7px,2vw,9px)}
-.weekday{font-size:12px}
-.other-month:disabled{opacity:.29}
+/* Keep the original day proportions even in short or landscape windows. */
+.header { flex:none }
+.calendar-wrapper { padding-bottom:0; flex:none }
+.days { grid-template-columns:repeat(7,minmax(0,1fr)); align-items:start }
+.day { width:100%; min-height:44px; padding:0 }
+.day-number { line-height:1 }
+.day-note { line-height:1.15 }
 button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:1px}
 .day.is-today{outline-offset:0}
 .today-btn{background:#086be1}
 button:active{filter:brightness(.77)}
-.weather{isolation:isolate;position:relative;overflow:hidden;border-radius:21px;border:1px solid #394b67;background:linear-gradient(180deg,#244367,#152a47 45%,#101f36 100%);margin:auto 12px 0;flex:none}
-.gap{height:14px;flex-shrink:0}
-.scene{position:absolute;top:0;width:100%;height:90px;z-index:-1;pointer-events:none}
-.wxhead{height:76px;padding:0 12px 0 15px;display:flex;justify-content:space-between;align-items:center}
-.city{display:flex;align-items:center;gap:6px;letter-spacing:-.4px;font-size:21px;text-shadow:0 1px 5px #0f2443}
-#period{font-size:14px;font-weight:500;display:block;margin-top:3px;color:#e3efff}
+.weather{isolation:isolate;position:relative;overflow:hidden;border-radius:21px;border:1px solid #394b67;background:linear-gradient(180deg,#244367,#152a47 45%,#101f36 100%);margin:0 12px;flex:none}
+.gap{height:16px;flex-shrink:0}
+.scene{position:absolute;top:0;width:100%;height:68px;z-index:-1;pointer-events:none}
+.wxhead{height:58px;padding:0 9px 0 13px;display:flex;justify-content:space-between;align-items:center}
+.city{display:flex;align-items:center;gap:6px;letter-spacing:-.4px;font-size:18px;text-shadow:0 1px 5px #0f2443}
+#period{font-size:12px;font-weight:500;display:block;margin-top:1px;color:#e3efff}
 #opt{height:44px;background:#0e213bde;display:flex;align-items:center;gap:6px;border-color:#aec6ea88;border-radius:14px;padding:0 12px;font-size:14px;letter-spacing:.5px}
 #opt[aria-expanded=true]{background:#2564af}
 #forecast{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 5px}
-.wx{background:none;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px;padding:8px 0;font:inherit;font-weight:600;min-width:0}
+.wx{background:none;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:10px;padding:4px 0;font:inherit;font-weight:600;min-width:0}
 .wx[aria-pressed=true]{background:#ffffff16;border:1px solid #accff9}
 .wx .name{font-size:13px;font-weight:600;color:#f1f6ff}
-.wx svg{width:min(8.7vw,37px);height:35px;margin:2px 0}
-.wx strong{font-size:18px;line-height:1.05;font-variant-numeric:tabular-nums}
-.wx .min{font-size:15px;color:#adcaf1;font-weight:500}
-.wxfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff24;margin:9px 13px 0;gap:6px;min-height:44px}
-#detail{font-size:14px;line-height:1.3;padding:6px 0}
+.wx svg{width:27px;height:26px;margin:0}
+.wx strong{font-size:16px;line-height:1.05;font-variant-numeric:tabular-nums}
+.wx .min{font-size:14px;color:#adcaf1;font-weight:500}
+.wxfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff24;margin:5px 13px 0;gap:6px;min-height:44px}
+.wxfoot>div{padding:5px 0}#detail{font-size:14px;line-height:1.25}
 #refresh{min-height:44px;color:#cae2ff;background:none;display:flex;align-items:center;gap:5px;border:none;font-size:12px;font-weight:500;white-space:nowrap}
 #opts{max-width:480px;background:#17171b;padding:12px 17px max(22px,env(safe-area-inset-bottom))}
 #opts::backdrop{background:#0009;backdrop-filter:blur(3px)}
@@ -221,11 +219,8 @@ button:active{filter:brightness(.77)}
 #opts a{color:#91c7ff}
 #opts .source{margin:10px 3px 0;color:#a6acb7;font-size:12px}
 @media(max-height:763px){
-.header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
-.days{grid-auto-rows:clamp(44px,calc((100dvh - 351px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),68px);gap:4px}
-.day-number{font-size:17px}.day-note{bottom:1px}.day[data-symbol]::before{font-size:9px}
-.wxhead{height:64px}.scene{height:75px}.wx{gap:1px;padding:4px 0}.wx svg{height:28px}.wxfoot{margin-top:5px}
-.gap{height:9px}
+  .header{padding-block:10px}.header h1{font-size:24px}.header h1 span.year{font-size:17px}
+  .gap{height:9px}.wxhead{height:52px}.scene{height:58px}.wx{padding:2px 0}.wx svg{height:23px}
 }
 @media(max-width:365px){.wx .name{font-size:12px}#detail{font-size:13px}.wxfoot{margin-inline:9px}.wx strong{font-size:16px}.wx .min{font-size:14px}}
 @media(min-width:560px){body{background:#101115}.container{background:black;padding-inline:5px;border-inline:1px solid #262628;height:min(100dvh,875px);margin:max(0px,calc((100dvh - 875px)/2)) auto}dialog[open]{bottom:max(0px,calc((100dvh - 875px)/2));max-width:480px}}
@@ -246,11 +241,30 @@ button:active{filter:brightness(.77)}
 .wxhead>div{min-width:0}
 .city svg{flex:none}
 #place{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-#stamp{display:block;font-size:12px;color:#d0e3ff;line-height:1.4;padding:0 13px 10px}
+#stamp{display:block;font-size:12px;color:#d0e3ff;line-height:1.25;margin-top:2px}
 #stamp:empty{display:none}
 .weather.away .scene{display:none}
-@media(min-height:764px){.days{grid-auto-rows:clamp(44px,calc((min(100dvh,875px) - 466px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),84px)}}
-@media(max-height:763px){.days{grid-auto-rows:clamp(44px,calc((100dvh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),68px)}}
+
+#motion{width:100%;font-size:16px;padding:12px 8px;margin-top:16px;background:#282c32;color:#b8dfff}
+.day.blue{
+    background:linear-gradient(170deg,#7ce7ff 0%,#43c7ff 29%,#21a7fa 62%,#0581e8 100%)!important;
+    color:#00162c;
+    isolation:isolate;border-color:#2287cb;
+}
+.day.blue::before,.day.blue::after,.day-note{z-index:2}
+.water{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:0}
+.water svg{position:absolute;left:0;bottom:0;height:100%;display:block}
+.water .back{width:320%;animation:tide 7.2s linear infinite;animation-delay:var(--back)}
+.water .front{width:260%;animation:tide 4.8s linear infinite reverse;animation-delay:var(--front)}
+@keyframes tide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.day.is-today{border:1px solid #000;outline:2px solid white;box-shadow:inset 0 0 0 1px #fff}
+.day.is-today .day-number:before{content:"";position:absolute;left:calc(50% - 6px);top:5px;width:12px;height:3px;border-radius:2px;background:currentColor}
+.stop .water svg,body:has(dialog[open]) .water svg{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){
+  html .water svg{animation-play-state:paused}
+  #daysContainer{transition:none}
+}
+@media(max-width:365px){.day.is-today .day-number:before{top:3px}}
 </style>
 </head>
 <body>
@@ -295,8 +309,8 @@ button:active{filter:brightness(.77)}
 <button id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
 </div>
 <div id="forecast" role="group" aria-label="Meteo per sette giorni"></div>
-<div class="wxfoot"><div id="detail" aria-live="polite"></div><button id="refresh" aria-label="Aggiorna il meteo da Open-Meteo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10A9 9 0 1 0 20 16M21 4V10H15"/></svg><span id="updated">Aggiorna</span></button></div>
-<span id="stamp"></span></section>
+<div class="wxfoot"><div><div id="detail" aria-live="polite"></div><span id="stamp"></span></div><button id="refresh" aria-label="Aggiorna il meteo da Open-Meteo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10A9 9 0 1 0 20 16M21 4V10H15"/></svg><span id="updated">Aggiorna</span></button></div>
+</section>
 </div>
 <dialog id="opts" aria-labelledby="optsTitle">
 <div class="sheet-top"><h2 id="optsTitle">Opzioni</h2><button class="close-btn" aria-label="Chiudi opzioni" id="closeOpt">×</button></div>
@@ -319,6 +333,7 @@ button:active{filter:brightness(.77)}
 <div id="results"></div>
 </form>
 <p id="info" role="status"></p>
+<button type="button" id="motion">Ferma le onde</button>
 <p class="source">In modalità automatica il dispositivo invia a Open-Meteo solo le coordinate arrotondate a due decimali per il meteo. La ricerca manuale invia il nome cercato.</p>
 <p class="source">Previsioni e ricerca · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Località da GeoNames</p>
 </dialog>
@@ -405,11 +420,13 @@ button:active{filter:brightness(.77)}
 
         function getDateString(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
-        function renderCalendar() {
+        let renderTimer;
+        function renderCalendar(immediate = false) {
             const container = document.getElementById('daysContainer');
-            container.classList.add('fading'); // Avvia fade out
+            clearTimeout(renderTimer);
+            if(!immediate) container.classList.add('fading');
 
-            setTimeout(() => {
+            const draw = () => {
                 const y = currentDate.getFullYear(), m = currentDate.getMonth();
                 const names = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
                 
@@ -437,7 +454,10 @@ button:active{filter:brightness(.77)}
                     dayEl.disabled = iterDate.getMonth() !== m;
                     dayEl.className = 'day';
                     if (iterDate.getMonth() !== m) dayEl.classList.add('other-month');
-                    if (dStr === todayStr) dayEl.classList.add('is-today');
+                    if (dStr === todayStr && !dayEl.disabled) {
+                        dayEl.classList.add('is-today');
+                        dayEl.setAttribute('aria-current','date');
+                    }
 
                     if (hName && !userEv?.color) {
                         dayEl.classList.add('holiday-yellow');
@@ -460,6 +480,7 @@ button:active{filter:brightness(.77)}
                     const text = document.createElement('span');
                     text.className = 'day-note';
                     text.textContent = label;
+                    if(color==='blue' && !dayEl.disabled) addSea(dayEl,i%7);
                     dayEl.append(number, text);
                     dayEl.setAttribute('aria-label', [iterDate.toLocaleDateString('it-IT', {dateStyle:'long'}),
                         label, colors[color]?.[0], userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
@@ -468,8 +489,29 @@ button:active{filter:brightness(.77)}
                     cursor.setDate(cursor.getDate() + 1);
                 }
                 container.classList.remove('fading'); // Fine fade out
-            }, 150);
+            };
+            if (immediate) draw();
+            else renderTimer = setTimeout(draw,120);
         }
+
+function addSea(button,column){
+  const water=document.createElement('span');
+  water.className='water';
+  water.setAttribute('aria-hidden','true');
+  // The phase follows the horizontal position, so neighbouring days form a single swell.
+  water.style.setProperty('--back', -(column*1.13/1.6%1)*7.2+'s');
+  water.style.setProperty('--front', -((1.18-column*1.13/1.3%1)%1)*4.8+'s');
+  water.innerHTML=`<svg class="back" viewBox="0 0 200 100" preserveAspectRatio="none">
+    <path d="M0 66 C16 59 34 59 50 66 S84 73 100 66 S134 59 150 66 S184 73 200 66 V110 H0Z" fill="#0072db" opacity=".58"/>
+    <path d="M0 66 C16 59 34 59 50 66 S84 73 100 66 S134 59 150 66 S184 73 200 66" fill="none" stroke="#90f7ff" stroke-width="1" opacity=".66"/>
+  </svg>
+  <svg class="front" viewBox="0 0 200 100" preserveAspectRatio="none">
+    <path d="M0 73 C16 65 34 65 50 73 S84 81 100 73 S134 65 150 73 S184 81 200 73 V110 H0Z" fill="#51e5ff" opacity=".66"/>
+    <path d="M0 73 C16 65 34 65 50 73 S84 81 100 73 S134 65 150 73 S184 81 200 73" fill="none" stroke="#d6ffff" opacity=".92" stroke-width="1.5"/>
+    <path d="M5 74 Q17 69 26 70 M105 74 Q117 69 126 70" fill="none" stroke="#ccffff" opacity=".55" stroke-linecap="round" stroke-width="1"/>
+  </svg>`;
+  button.append(water)
+}
 
         // Navigazione
         document.getElementById('prevBtn').onclick = () => { 
@@ -478,11 +520,19 @@ button:active{filter:brightness(.77)}
             }
         };
         document.getElementById('nextBtn').onclick = () => { currentDate.setMonth(currentDate.getMonth()+1); playBip(); renderCalendar(); };
-        document.getElementById('todayBtn').onclick = () => { 
-            let realToday = new Date(); realToday.setDate(1);
-            currentDate = (realToday < new Date(2026, 0, 1)) ? new Date(2026, 0, 1) : realToday;
-            playBip(); renderCalendar(); 
-        };
+        function goToday(){
+            const now = new Date();
+            currentDate = new Date(now.getFullYear(),now.getMonth(),1);
+            renderCalendar(true);
+            const today = byId('daysContainer').querySelector('[aria-current="date"]');
+            if (today) today.scrollIntoView({block:'nearest'});
+        }
+        byId('todayBtn').onclick = () => {playBip();goToday()};
+        function resumeCalendar(){
+            if(!document.hidden && !document.querySelector('dialog[open]')) goToday();
+        }
+        document.addEventListener('visibilitychange', resumeCalendar);
+        window.addEventListener('pageshow', event => {if(event.persisted)resumeCalendar()});
 
         // Il testo breve resta nel campo "note" dei calendari precedenti.
         const modal = byId('modal');
@@ -844,7 +894,7 @@ button:active{filter:brightness(.77)}
                     else if (!snapshot.metadata.fromCache && sameEntry(dayEvents[doc.id], remote)) pending.delete(doc.id);
                 });
                 backupCloudState = snapshot.metadata.fromCache ? 'cached' : 'loaded';
-                renderCalendar();
+                renderCalendar(true);
                 // Non sovrascrivere il cloud all'avvio o dopo un ripristino offline.
                 if (storageOK) updateSyncStatus();
             } catch { backupCloudState = 'unavailable'; }
@@ -862,7 +912,7 @@ button:active{filter:brightness(.77)}
             storageOK = true;
             updateSyncStatus();
         } catch { syncStatus.textContent = 'Archivio locale non leggibile. Salvataggio sospeso.'; }
-        renderCalendar();
+        goToday();
         window.addEventListener('DOMContentLoaded', loadCloud, {once:true});
     </script>
 <script>
@@ -875,6 +925,17 @@ const home={mode:'torino',name:'Torino',lat:45.0703,lon:7.6869};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 function store(k,value){try{localStorage.setItem(k,JSON.stringify(value));return true}catch{return false}}
 const valid=p=>p&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
+const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionKey='planner_pause_waves';
+let paused=read(motionKey)===true;
+function applyMotion(){
+ document.documentElement.classList.toggle('stop',paused);
+ byId('motion').textContent=paused?'Avvia le onde':'Ferma le onde';
+ byId('motion').hidden=motion.matches;
+}
+motion.addEventListener?.('change',applyMotion);
+byId('motion').onclick=()=>{paused=!paused;store(motionKey,paused);applyMotion()};
+applyMotion();
 const saved=read(prefKey);
 let location=saved?.mode==='manual'&&valid(saved)?saved:saved?.mode==='auto'?{mode:'auto',name:'Posizione attuale'}:home;
 let generation=0,searchId=0,lastAttempt=0,forecast=[],timezone='Europe/Rome';
@@ -1008,7 +1069,7 @@ async function update(){
   if(!matches(rows)||!data.timezone||rows[0].date!==today(data.timezone))throw Error();
   for(const f of rows){f.hi=Math.round(f.hi);f.lo=Math.round(f.lo)}
   const fresh={key,rows,at:Date.now(),zone:data.timezone};
-  show(fresh,'Open-Meteo · aggiornato');
+  show(fresh,'Open-Meteo');
   store(cacheKey,fresh);
   byId('updated').textContent='Aggiorna';
  }catch(err){
