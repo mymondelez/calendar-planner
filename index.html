@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,7 +35,7 @@
 
         .container { 
             display: flex; flex-direction: column; 
-            height: 100vh; 
+            height: 100vh; height: 100dvh; max-width: 640px; margin: auto;
             padding-top: env(safe-area-inset-top); 
             overflow-y: auto; /* Le sei righe e il backup restano raggiungibili anche in orizzontale. */
         }
@@ -65,12 +65,12 @@
         }
 
         .backup { margin: 18px 0 env(safe-area-inset-bottom); text-align: center; }
-        #backupBtn {
+        .backup button {
             display: inline-flex; gap: 9px; align-items: center; justify-content: center;
-            min-height: 44px; padding: 0 18px; cursor: pointer; font-size: 15px;
+            min-height: 44px; padding: 0 clamp(8px, 3vw, 18px); cursor: pointer; font-size: 14px;
         }
-        #backupBtn:active { background: #333; }
-        #backupStatus:not(:empty) { margin: 8px auto 0; max-width: 32em; color: #ccc; font-size: 14px; line-height: 1.4; }
+        .backup button:active { background: #333; }
+        #syncStatus:not(:empty), #backupStatus:not(:empty) { margin: 8px auto 0; max-width: 32em; color: #ccc; font-size: 14px; line-height: 1.4; }
 
         /* Effetto Fade */
         #daysContainer { transition: opacity 0.15s ease-in-out; opacity: 1; }
@@ -92,9 +92,9 @@
         }
 
         .day.holiday-yellow { background-color: var(--yellow) !important; color: #000; }
-        .day.red { background: var(--red) !important; color: #fff; }
-        .day.green { background: var(--green) !important; color: #fff; }
-        .day.blue { background: var(--blue) !important; color: #fff; }
+        .day.red { background: var(--red) !important; color: #000; }
+        .day.green { background: var(--green) !important; color: #000; }
+        .day.blue { background: var(--blue) !important; color: #000; }
         .day.manual-yellow { background: var(--yellow) !important; color: #000; }
         
         .day-number { font-size: 18px; font-weight: 700; z-index: 2; }
@@ -107,19 +107,74 @@
         .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 10px; }
         .weekday { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-secondary); }
 
-        .modal { 
-            display: none; position: fixed; bottom: 0; left: 0; right: 0; 
-            background: #1c1c1e; border-top: 1px solid #333; border-radius: 25px 25px 0 0; 
-            padding: 25px; z-index: 100; padding-bottom: max(30px, env(safe-area-inset-bottom));
+        button { cursor: pointer; }
+        button:disabled { cursor: default; }
+        .day { min-width: 0; font-family: inherit; -webkit-appearance: none; appearance: none; }
+        .day:disabled { -webkit-text-fill-color: currentColor; }
+        #retrySync:not([hidden]) { margin-top: 10px; }
+        #modal { bottom: var(--keyboard, 0px); max-height: min(calc(100vh - env(safe-area-inset-top) - 8px), var(--visible-height, 95vh)); }
+        .day.white { background: #fff; color: #000; }
+        .day.is-today { outline: 2px solid #fff; outline-offset: 0; box-shadow: inset 0 0 0 1px #000; }
+        .day[data-symbol]::before {
+            content: attr(data-symbol); position: absolute; top: 2px; left: 4px;
+            font: 11px/1 Arial, sans-serif;
         }
-        .modal.active { display: flex; flex-direction: column; }
-        .note-input { width: 100%; background: #2c2c2e; border: 1px solid #444; color: #fff; padding: 15px; border-radius: 12px; font-size: 16px; margin-bottom: 20px; }
-        .color-picker { display: flex; justify-content: space-between; margin-bottom: 25px; }
-        .color-opt { width: 52px; height: 52px; border-radius: 50%; border: 3px solid transparent; }
-        .color-opt.selected { border-color: white; transform: scale(1.1); }
-        .modal-actions { display: flex; gap: 12px; }
-        .btn-save { flex: 2; background: var(--blue); padding: 18px; border-radius: 15px; border: none; font-size: 18px; font-weight: 700; color: #fff; }
-        .btn-del { flex: 1; background: #3a3a3c; color: var(--red); border-radius: 15px; border: none; }
+        .day.has-details::after {
+            content: ""; position: absolute; right: 4px; top: 5px; width: 9px; height: 7px;
+            border-block: 1.5px solid currentColor;
+            background: linear-gradient(currentColor,currentColor) center / 100% 1.5px no-repeat;
+        }
+        .day-note { text-overflow: ellipsis; font-size: clamp(7px, 1.85vw, 11px); }
+        dialog {
+            position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: 100%;
+            max-height: 95vh; max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
+            margin: 0 auto; padding: 14px clamp(14px, 5vw, 24px) max(20px, env(safe-area-inset-bottom));
+            color: white; background: var(--bg-secondary); border: 0; border-top: 1px solid #38383b;
+            border-radius: 25px 25px 0 0; overscroll-behavior: contain; overflow-y: auto;
+        }
+        dialog::backdrop { background: rgba(0,0,0,.32); }
+        .sheet-top, .color-picker, .label-row, .modal-actions { display: flex; align-items: center; justify-content: space-between; }
+        .sheet-top { margin-bottom: 10px; }
+        .sheet-top h2 { font-size: clamp(19px, 5.2vw, 23px); letter-spacing: -.4px; }
+        .close-btn { font-size: 28px; font-weight: 400; background: transparent; border: 0; width: 44px; height: 44px; margin-right: -8px; }
+        .label-row { margin-bottom: 7px; color: #ddd; font-size: 14px; font-weight: 600; }
+        .label-row span { color: #bbb; font-size: 13px; font-weight: 400; }
+        .color-picker { padding: 5px 3px; margin-bottom: 15px; }
+        .color-opt {
+            width: min(11.6vw, 51px); aspect-ratio: 1; background: var(--swatch); color: #000;
+            border-radius: 50%; border: 0; font: 21px/1 Arial, sans-serif;
+        }
+        [data-color="none"] { background: transparent; color: white; border: 2px dashed #888; }
+        .color-opt[aria-pressed=true] { outline: 2px solid white; outline-offset: 3px; }
+        .note-input {
+            width: 100%; background: #2c2c2e; border: 1px solid #47474a; color: #fff;
+            padding: 12px; border-radius: 12px; font: 16px/1.35 -apple-system, sans-serif;
+            margin-bottom: 15px; -webkit-user-select: text; user-select: text;
+        }
+        .note-input::placeholder { color: #b6b6bd; }
+        textarea.note-input { display: block; min-height: 85px; resize: vertical; }
+        .modal-actions { gap: 12px; }
+        .modal-actions button { min-height: 50px; border: 0; font-size: 16px; }
+        .btn-save { flex: 2; background: #0069d9; font-weight: 700; }
+        .btn-save:disabled { opacity: .45; }
+        .btn-del, .cancel { flex: 1; background: #39393b; }
+        .btn-del { color: #ffa197; }
+        #restoreDialog h2 { font-size: 21px; }
+        #restoreDialog p, #restoreDialog label { margin: 14px 0; line-height: 1.4; font-size: 15px; }
+        #restoreDialog p { color: #ddd; white-space: pre-line; }
+        #restoreDialog label:not([hidden]) { display: flex; align-items: center; gap: 10px; }
+        #restoreDialog input { width: 21px; height: 21px; flex-shrink: 0; }
+        @media (max-width: 365px) {
+            .header { padding: 14px 10px; }
+            .header h1 { font-size: 23px; }
+            .header-controls { gap: 4px; }
+            .nav-btn { width: 42px; }
+            .today-btn { padding: 0 10px; }
+            .days { gap: 4px; }
+            .day-number { font-size: 16px; }
+            .day-note { bottom: 1px; }
+            .day[data-symbol]::before { font-size: 9px; }
+        }
     </style>
 </head>
 <body>
@@ -127,9 +182,9 @@
         <div class="header">
             <h1 id="monthHeader">---</h1>
             <div class="header-controls">
-                <button id="prevBtn" class="nav-btn">←</button>
+                <button id="prevBtn" aria-label="Mese precedente" class="nav-btn">←</button>
                 <button id="todayBtn" class="today-btn">Oggi</button>
-                <button id="nextBtn" class="nav-btn">→</button>
+                <button id="nextBtn" aria-label="Mese successivo" class="nav-btn">→</button>
             </div>
         </div>
         <div class="calendar-wrapper" id="swipeArea">
@@ -146,29 +201,47 @@
                     </svg>
                     Esporta backup
                 </button>
+                <button type="button" id="restoreBtn">
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4"/>
+                    </svg>
+                    Ripristina
+                </button>
+                <input type="file" id="backupFile" accept=".json,application/json" hidden>
+                <p id="syncStatus" role="status"></p>
+                <button type="button" id="retrySync" hidden>Sincronizza date in sospeso</button>
                 <p id="backupStatus" role="status"></p>
             </div>
         </div>
     </div>
 
-    <div id="modal" class="modal">
-        <div style="display:flex; justify-content:space-between; align-items:center">
+    <dialog id="modal" aria-labelledby="modalDate">
+        <div class="sheet-top">
             <h2 id="modalDate">Data</h2>
-            <button onclick="closeModal()" style="background:none; border:none; color:#fff; font-size:30px">✕</button>
+            <button type="button" class="close-btn" aria-label="Chiudi" onclick="closeModal()">×</button>
         </div>
-        <div class="color-picker">
-            <div class="color-opt" data-color="red" style="background:var(--red)"></div>
-            <div class="color-opt" data-color="yellow" style="background:var(--yellow)"></div>
-            <div class="color-opt" data-color="green" style="background:var(--green)"></div>
-            <div class="color-opt" data-color="blue" style="background:var(--blue)"></div>
-            <div class="color-opt" data-color="none" style="background:none; border:2px dashed #666"></div>
-        </div>
-        <input type="text" id="noteInput" class="note-input" placeholder="Aggiungi nota...">
+        <div class="label-row">Colore <span id="colorName" aria-live="polite"></span></div>
+        <div id="palette" class="color-picker" role="group" aria-label="Colore della giornata"></div>
+        <label class="label-row" for="noteInput">Testo sul calendario <span id="noteCount"></span></label>
+        <input type="text" id="noteInput" class="note-input" placeholder="Es. Viaggio">
+        <label class="label-row" for="detailsInput">Note estese</label>
+        <textarea id="detailsInput" rows="3" class="note-input" placeholder="Orari, indirizzi, cose da ricordare…"></textarea>
         <div class="modal-actions">
             <button class="btn-del" onclick="deleteEntry()">Elimina</button>
-            <button class="btn-save" onclick="saveEvent()">SALVA</button>
+            <button class="btn-save" onclick="saveEvent()">Salva</button>
         </div>
-    </div>
+    </dialog>
+    <dialog id="restoreDialog" aria-labelledby="restoreTitle">
+        <h2 id="restoreTitle">Ripristina backup</h2>
+        <p id="restoreSummary"></p>
+        <label id="localOption" hidden><input type="checkbox" id="preferLocal">Usa le varianti locali incluse nel file</label>
+        <label id="replaceOption" hidden><input type="checkbox" id="replaceExisting">Sostituisci anche le giornate già compilate con dati diversi</label>
+        <p id="restoreEffect" aria-live="polite"></p>
+        <div class="modal-actions">
+            <button class="cancel" id="cancelRestore">Annulla</button>
+            <button class="btn-save" id="applyRestore">Ripristina</button>
+        </div>
+    </dialog>
 
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -184,6 +257,11 @@
             appId: "1:1001939176543:web:8ba24dc1f90b95fb861fea"
         };
 
+        const byId = id => document.getElementById(id);
+        const colors = {
+            red: ['Rosso', '●'], yellow: ['Giallo', '▲'], green: ['Verde', '■'],
+            blue: ['Azzurro', '◆'], white: ['Bianco', '★'], none: ['Automatico', '∅']
+        };
         let db, currentUser, dayEvents = {};
         let currentDate = new Date(2026, 0, 1);
         let selectedDate = null, selectedColor = 'none';
@@ -244,10 +322,12 @@
                     const iterDate = new Date(cursor);
                     const dStr = getDateString(iterDate);
                     const dayOfWeek = iterDate.getDay(); 
-                    const hName = holidays[dStr];
+                    const hName = (iterDate.getFullYear() === y ? holidays : getHolidays(iterDate.getFullYear()))[dStr];
                     const userEv = dayEvents[dStr];
                     
-                    const dayEl = document.createElement('div');
+                    const dayEl = document.createElement('button');
+                    dayEl.type = 'button';
+                    dayEl.disabled = iterDate.getMonth() !== m;
                     dayEl.className = 'day';
                     if (iterDate.getMonth() !== m) dayEl.classList.add('other-month');
                     if (dStr === todayStr) dayEl.classList.add('is-today');
@@ -260,13 +340,22 @@
                         if (dayOfWeek === 4) dayEl.classList.add('fixed-day-half');
                     }
 
-                    if (userEv?.color) {
-                        dayEl.classList.remove('fixed-day-bg', 'fixed-day-half', 'holiday-yellow');
-                        if (userEv.color === 'yellow') dayEl.classList.add('manual-yellow');
-                        else dayEl.classList.add(userEv.color);
+                    const color = userEv?.color;
+                    const label = userEv?.note || hName || '';
+                    if (color && Object.hasOwn(colors, color) && color !== 'none') {
+                        dayEl.classList.add(color === 'yellow' ? 'manual-yellow' : color);
+                        dayEl.dataset.symbol = colors[color][1];
                     }
-
-                    dayEl.innerHTML = `<div class="day-number">${iterDate.getDate()}</div><div class="day-note">${userEv?.note || hName || ""}</div>`;
+                    if (userEv?.details) dayEl.classList.add('has-details');
+                    const number = document.createElement('span');
+                    number.className = 'day-number';
+                    number.textContent = iterDate.getDate();
+                    const text = document.createElement('span');
+                    text.className = 'day-note';
+                    text.textContent = label;
+                    dayEl.append(number, text);
+                    dayEl.setAttribute('aria-label', [iterDate.toLocaleDateString('it-IT', {dateStyle:'long'}),
+                        label, colors[color]?.[0], userEv?.details && 'Con note estese'].filter(Boolean).join(', '));
                     if (iterDate.getMonth() === m) dayEl.onclick = () => { playBip(); openModal(iterDate, hName); };
                     container.appendChild(dayEl);
                     cursor.setDate(cursor.getDate() + 1);
@@ -288,41 +377,82 @@
             playBip(); renderCalendar(); 
         };
 
-        // Modal Logic
+        // Il testo breve resta nel campo "note" dei calendari precedenti.
+        const modal = byId('modal');
+        const noteInput = byId('noteInput');
+        const detailsInput = byId('detailsInput');
+        // La tastiera di iOS riduce l'area visibile senza ridurre l'altezza della pagina.
+        function fitEditor() {
+            const view = window.visualViewport;
+            if (!view || !modal.open || view.scale !== 1) return;
+            const bottom = Math.max(0, window.innerHeight - view.height - view.offsetTop);
+            modal.style.setProperty('--keyboard', bottom + 'px');
+            modal.style.setProperty('--visible-height', Math.max(0, view.height - 8) + 'px');
+        }
+        window.visualViewport?.addEventListener('resize', fitEditor);
+        window.visualViewport?.addEventListener('scroll', fitEditor);
+        function updateCount() {
+            const count = Array.from(noteInput.value).length;
+            byId('noteCount').textContent = count > 8 ? 'Testo abbreviato in griglia' : count + ' / 8 visibili';
+        }
+        noteInput.oninput = updateCount;
+
+        function updateColorUI() {
+            byId('colorName').textContent = colors[selectedColor][0];
+            document.querySelectorAll('.color-opt').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.color === selectedColor));
+            });
+        }
+        for (const [value, [name, symbol]] of Object.entries(colors)) {
+            const button = document.createElement('button');
+            button.className = 'color-opt';
+            button.dataset.color = value;
+            button.setAttribute('aria-label', name);
+            button.title = name;
+            button.textContent = symbol;
+            button.style.setProperty('--swatch', value === 'white' ? '#fff' : 'var(--' + value + ')');
+            button.onclick = () => {
+                selectedColor = value;
+                if (value === 'red' && !noteInput.value.trim()) noteInput.value = 'UFFICIO';
+                updateColorUI();
+                updateCount();
+            };
+            byId('palette').append(button);
+        }
+
         function openModal(date, hName) {
             selectedDate = date;
-            const dStr = getDateString(date);
-            const ev = dayEvents[dStr] || {};
-            document.getElementById('modalDate').textContent = date.toLocaleDateString('it-IT',{day:'numeric',month:'long'});
-            document.getElementById('noteInput').value = ev.note || hName || "";
-            selectedColor = ev.color || 'none';
+            const ev = dayEvents[getDateString(date)] || {};
+            const label = date.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'});
+            byId('modalDate').textContent = label[0].toUpperCase() + label.slice(1);
+            noteInput.value = ev.note || hName || '';
+            detailsInput.value = ev.details || '';
+            selectedColor = ev.color && Object.hasOwn(colors, ev.color) ? ev.color : 'none';
             updateColorUI();
-            document.getElementById('modal').style.display = 'flex';
-            document.getElementById('modal').classList.add('active');
+            updateCount();
+            modal.showModal();
+            fitEditor();
+            modal.scrollTop = 0;
         }
 
-        function updateColorUI() { document.querySelectorAll('.color-opt').forEach(b => b.classList.toggle('selected', b.dataset.color === selectedColor)); }
-        
-        async function saveEvent() {
-            const dStr = getDateString(selectedDate);
-            const note = document.getElementById('noteInput').value.trim();
-            const data = { color: selectedColor === 'none' ? null : selectedColor, note: note || null };
-            dayEvents[dStr] = data;
-            localStorage.setItem('planner_data', JSON.stringify(dayEvents));
-            if(db && currentUser) await db.collection('users').doc(currentUser.uid).collection('events').doc(dStr).set(data);
-            renderCalendar(); closeModal();
-        }
-
-        function deleteEntry() { document.getElementById('noteInput').value = ''; selectedColor = 'none'; saveEvent(); }
-        function closeModal() { document.getElementById('modal').classList.remove('active'); document.getElementById('modal').style.display = 'none'; }
-
-        document.querySelectorAll('.color-opt').forEach(b => {
-            b.onclick = () => { 
-                selectedColor = b.dataset.color;
-                updateColorUI();
-                if(selectedColor === 'red') document.getElementById('noteInput').value = "UFFICIO";
+        function saveEvent(clear = false) {
+            const date = getDateString(selectedDate);
+            const entry = {
+                color: clear || selectedColor === 'none' ? null : selectedColor,
+                note: clear ? null : (noteInput.value.trim() || null)
             };
-        });
+            if (!clear && detailsInput.value.trim()) entry.details = detailsInput.value;
+            if (commitDates({[date]: entry})) closeModal();
+        }
+        function deleteEntry() {
+            if (confirm('Eliminare colore, testo e note di questa giornata?')) saveEvent(true);
+        }
+        function closeModal() { modal.close(); }
+
+        function hasEntry(ev) { return Boolean(ev?.color || ev?.note || ev?.details); }
+        function sameEntry(a, b) {
+            return ['color','note','details'].every(field => (a?.[field] || null) === (b?.[field] || null));
+        }
 
         // Swipe
         let touchstartX = 0;
@@ -354,14 +484,14 @@
             for (const [date, event] of Object.entries(events)) {
                 const saved = local[date];
                 // Se Firestore ha sostituito un colore o un testo locale, conserva entrambe le versioni.
-                if (saved && (saved.color !== event?.color || saved.note !== event?.note)) {
+                if (saved && !sameEntry(saved, event)) {
                     localConflicts[date] = saved;
                 }
                 // Elimina salva una coppia di valori null. Non contarla come appuntamento.
-                if (event?.color || event?.note || saved?.color || saved?.note) dateCount++;
+                if (hasEntry(event) || hasEntry(saved)) dateCount++;
             }
             return {
-                format: 'calendar-planner', version: 1, exportedAt: new Date().toISOString(),
+                format: 'calendar-planner', version: 2, exportedAt: new Date().toISOString(),
                 cloudState: backupCloudState, dateCount, events, localConflicts
             };
         }
@@ -424,25 +554,207 @@
             }
         });
 
-        // Inizializzazione
-        const localData = localStorage.getItem('planner_data');
-        if (localData) dayEvents = JSON.parse(localData);
+        // Ripristino: l'anteprima non scrive né sul dispositivo né su Firestore.
+        const restoreDialog = byId('restoreDialog');
+        const inputFile = byId('backupFile');
+        const preferLocal = byId('preferLocal');
+        const replaceExisting = byId('replaceExisting');
+        let restoreSource = null;
 
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-        firebase.auth().signInAnonymously().then(u => {
-            currentUser = u.user;
-            db.collection('users').doc(currentUser.uid).collection('events').get().then(s => {
-                s.forEach(doc => dayEvents[doc.id] = doc.data());
-                backupCloudState = s.metadata.fromCache ? 'cached' : 'loaded';
-                renderCalendar();
-            }).catch(() => { backupCloudState = 'unavailable'; });
-        }).catch(() => {
-            backupCloudState = 'unavailable';
+        function validateBackup(raw) {
+            const backup = JSON.parse(raw);
+            const isMap = v => v && typeof v === 'object' && !Array.isArray(v);
+            if (backup?.format !== 'calendar-planner' || ![1, 2].includes(backup.version) ||
+                !isMap(backup.events) || !isMap(backup.localConflicts)) throw Error('Formato');
+            for (const map of [backup.events, backup.localConflicts]) {
+                for (const [key, ev] of Object.entries(map)) {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < '2026-01-01' ||
+                        new Date(key + 'T00:00:00Z').toISOString().slice(0, 10) !== key ||
+                        !isMap(ev) || !Object.hasOwn(backup.events, key) ||
+                        Object.keys(ev).some(field => !['color','note','details'].includes(field)) ||
+                        !(ev.color === null || (typeof ev.color === 'string' && ev.color !== 'none' && Object.hasOwn(colors, ev.color))) ||
+                        !(ev.note === null || typeof ev.note === 'string') ||
+                        !(ev.details == null || typeof ev.details === 'string')) throw Error('Dati');
+                }
+            }
+            const total = Object.keys(backup.events).filter(k => hasEntry(backup.events[k]) || hasEntry(backup.localConflicts[k])).length;
+            if (!total || total !== backup.dateCount) throw Error('Conteggio');
+            return backup;
+        }
+
+        function planRestore(backup, existing, localFirst, replace) {
+            const source = localFirst ? {...backup.events, ...backup.localConflicts} : backup.events;
+            const changes = {};
+            let added = 0, different = 0, identical = 0;
+            for (const [key, entry] of Object.entries(source)) {
+                if (!hasEntry(entry)) continue; // Le vecchie cancellazioni non rimuovono dati.
+                if (sameEntry(existing[key], entry)) { identical++; continue; }
+                if (hasEntry(existing[key])) {
+                    different++;
+                    if (!replace) continue;
+                } else added++;
+                changes[key] = entry;
+            }
+            return {changes, added, different, identical};
+        }
+
+        function previewRestore() {
+            const plan = planRestore(restoreSource, dayEvents, preferLocal.checked, replaceExisting.checked);
+            const count = Object.keys(plan.changes).length;
+            const variants = Object.keys(restoreSource.localConflicts).length;
+            byId('localOption').hidden = !variants;
+            byId('replaceOption').hidden = !plan.different;
+            byId('restoreSummary').textContent =
+                (restoreSource.cloudState === 'loaded' ? '' : 'Backup parziale. ') +
+                'Date da aggiungere: ' + plan.added + '\nGià identiche: ' + plan.identical +
+                '\nCon dati diversi: ' + plan.different + (variants ? '\nVarianti locali: ' + variants : '');
+            byId('restoreEffect').textContent = count
+                ? 'Date da salvare: ' + count + '. ' + (currentUser && backupCloudState === 'loaded'
+                    ? 'Salvataggio sul dispositivo e su Firebase.' : 'Solo sul dispositivo. Dati online non verificati.') +
+                    ' Le altre date restano invariate.'
+                : 'Nessuna modifica da applicare.';
+            byId('applyRestore').disabled = !count;
+            return plan.changes;
+        }
+
+        byId('restoreBtn').onclick = () => inputFile.click();
+        inputFile.onchange = async () => {
+            const file = inputFile.files[0];
+            if (!file) return;
+            inputFile.value = '';
+            try {
+                restoreSource = validateBackup(await file.text());
+            } catch {
+                backupStatus.textContent = 'File non valido o incompleto. Nessun dato modificato.';
+                return;
+            }
+            preferLocal.checked = replaceExisting.checked = false;
+            previewRestore();
+            restoreDialog.showModal();
+        };
+        preferLocal.onchange = () => { replaceExisting.checked = false; previewRestore(); };
+        replaceExisting.onchange = previewRestore;
+        byId('cancelRestore').onclick = () => restoreDialog.close();
+        restoreDialog.onclose = () => { restoreSource = null; };
+        byId('applyRestore').onclick = () => {
+            const changes = previewRestore();
+            const count = Object.keys(changes).length;
+            if (!count) return;
+            if (replaceExisting.checked && !confirm('Sostituire le date in conflitto con quelle del backup?')) return;
+            if (commitDates(changes)) {
+                restoreDialog.close();
+                backupStatus.textContent = 'Ripristino sul dispositivo completato. Date salvate: ' + count + '.';
+            }
+        };
+
+        // Conserva in locale gli aggiornamenti non ancora confermati dal server.
+        const pendingKey = 'planner_pending_dates';
+        let pending = new Set();
+        let storageOK = false;
+        const syncStatus = byId('syncStatus');
+        const retrySync = byId('retrySync');
+        let syncing = 0;
+        retrySync.onclick = () => {
+            if (!pending.size || syncing || backupCloudState !== 'loaded') return;
+            if (!confirm('Inviare a Firebase le ' + pending.size + ' date in sospeso? Per queste date verranno utilizzati i dati del dispositivo al posto di quelli online.')) return;
+            const todo = {};
+            for (const date of pending) if (dayEvents[date]) todo[date] = dayEvents[date];
+            syncDates(todo);
+        };
+        function updateSyncStatus() {
+            retrySync.hidden = !pending.size || syncing > 0 || backupCloudState !== 'loaded';
+            syncStatus.textContent = pending.size
+                ? 'Date salvate sul dispositivo in attesa di sincronizzazione: ' + pending.size + '.' : '';
+        }
+
+        function commitDates(changes) {
+            if (!storageOK) {
+                alert('Archivio locale non leggibile. Nessuna modifica salvata.');
+                return false;
+            }
+            const next = {...dayEvents, ...changes};
+            const waiting = new Set([...pending, ...Object.keys(changes)]);
+            try {
+                localStorage.setItem(pendingKey, JSON.stringify([...waiting]));
+                localStorage.setItem('planner_data', JSON.stringify(next));
+            } catch {
+                try { localStorage.setItem(pendingKey, JSON.stringify([...pending])); } catch {}
+                alert('Impossibile salvare sul dispositivo. Controlla lo spazio disponibile.');
+                return false;
+            }
+            dayEvents = next;
+            pending = waiting;
+            updateSyncStatus();
             renderCalendar();
-        });
+            if (currentUser && backupCloudState === 'loaded') syncDates(changes);
+            return true;
+        }
 
+        function eventCollection() {
+            return db.collection('users').doc(currentUser.uid).collection('events');
+        }
+
+        async function syncDates(changes) {
+            syncing++;
+            updateSyncStatus();
+            try {
+                const entries = Object.entries(changes);
+                const collection = eventCollection();
+                for (let i = 0; i < entries.length; i += 250) {
+                    const chunk = entries.slice(i, i + 250).filter(([date, ev]) => dayEvents[date] === ev);
+                    if (!chunk.length) continue;
+                    if (chunk.length === 1) {
+                        await collection.doc(chunk[0][0]).set(chunk[0][1]);
+                    } else {
+                        const batch = db.batch();
+                        chunk.forEach(([date, ev]) => batch.set(collection.doc(date), ev));
+                        await batch.commit();
+                    }
+                    for (const [date, ev] of chunk) if (dayEvents[date] === ev) pending.delete(date);
+                    localStorage.setItem(pendingKey, JSON.stringify([...pending]));
+                    updateSyncStatus();
+                }
+            } catch {
+                // Il marcatore resta sul dispositivo per non perdere modifiche al prossimo avvio.
+            } finally {
+                syncing--;
+                updateSyncStatus();
+            }
+        }
+
+        async function loadCloud() {
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                const user = await firebase.auth().signInAnonymously();
+                currentUser = user.user;
+                const snapshot = await eventCollection().get();
+                snapshot.forEach(doc => {
+                    const remote = doc.data();
+                    if (!pending.has(doc.id)) dayEvents[doc.id] = remote;
+                    else if (!snapshot.metadata.fromCache && sameEntry(dayEvents[doc.id], remote)) pending.delete(doc.id);
+                });
+                backupCloudState = snapshot.metadata.fromCache ? 'cached' : 'loaded';
+                renderCalendar();
+                // Non sovrascrivere il cloud all'avvio o dopo un ripristino offline.
+                if (storageOK) updateSyncStatus();
+            } catch { backupCloudState = 'unavailable'; }
+            if (restoreDialog.open) {
+                replaceExisting.checked = false;
+                previewRestore();
+            }
+        }
+
+        try {
+            const local = JSON.parse(localStorage.getItem('planner_data') || '{}');
+            if (!local || typeof local !== 'object' || Array.isArray(local)) throw Error('Dati locali');
+            dayEvents = local;
+            pending = new Set(JSON.parse(localStorage.getItem(pendingKey) || '[]'));
+            storageOK = true;
+            updateSyncStatus();
+        } catch { syncStatus.textContent = 'Archivio locale non leggibile. Salvataggio sospeso.'; }
         renderCalendar();
+        loadCloud();
     </script>
 </body>
 </html>
