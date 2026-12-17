@@ -117,7 +117,7 @@
             border-block: 1.5px solid currentColor;
             background: linear-gradient(currentColor,currentColor) center / 100% 1.5px no-repeat;
         }
-        .day-note { text-overflow: ellipsis; font-size: clamp(7px, 1.85vw, 11px); }
+        .day-note { text-overflow: ellipsis; font-size: clamp(8px, 2vw, 10px); }
         dialog {
             position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: 100%;
             max-height: 95vh; max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
@@ -167,7 +167,7 @@
             .day-number { font-size: 16px; }
             .day-note { bottom: 1px; }
         }
-body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .container{max-width:480px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 /* Keep the original day proportions even in short or landscape windows. */
 .header { flex:none }
@@ -184,8 +184,7 @@ button:active{filter:brightness(.77)}
 .wxhead{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 10px}
 .city{display:flex;align-items:center;gap:7px;letter-spacing:-.4px;font-size:21px}
 #detail{font-size:14px;line-height:1.28;margin-top:3px;color:#b7b7bf}
-#opt{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-size:14px;letter-spacing:.5px}
-#opt[aria-expanded=true]{background:#102743;border-color:#349bff}
+
 #forecast{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .wx{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:109px;padding:7px 0;border-radius:10px;font:inherit;min-width:0;font-variant-numeric:tabular-nums}
 .wx .name{font-size:13px;font-weight:700;color:#e0e0e5}
@@ -236,7 +235,7 @@ button:active{filter:brightness(.77)}
 #retrySync:not([hidden]){margin:0}
 #retrySync:disabled{color:#c1c2ca}
 #opts #syncStatus,#opts #backupStatus{font-size:14px}
-#opt{flex:none}
+
 .wxhead>div{min-width:0}
 .city svg{flex:none}
 #place{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -309,20 +308,22 @@ body:has(dialog[open]) .water svg {animation-play-state:paused}
 .day.has-bday.has-details::after{top:calc(50% - 3px);right:4%;width:17%;height:7px;z-index:2}
 @media(max-width:365px){.day>.cakeArt{width:28%;top:2%}.day.has-bday.has-details::after{width:14%;right:3%}}
 /* Pulse the whole tile and its cake in phase, independent of the day's fill. */
-html:not(.stop) .day.is-today.birthday-now{
- animation:celebrateDay 2.6s ease-in-out infinite;
+html:not(.stop) .day.birthday-now{
+ --pulse-high:1;--pulse-low:.52;
+ animation:celebrateDay 3.2s ease-in-out infinite;
 }
-html:not(.stop) .day.is-today.birthday-now>.cakeArt{
- animation:celebrateCake 2.6s ease-in-out infinite;
+html:not(.stop) .day.other-month.birthday-now{--pulse-high:.55;--pulse-low:.25}
+html:not(.stop) .day.birthday-now>.cakeArt{
+ animation:celebrateCake 3.2s ease-in-out infinite;
  transform-origin:center;
 }
 @keyframes celebrateDay{
- 0%,100%{opacity:1;transform:scale(1)}
- 50%{opacity:.74;transform:scale(.955)}
+ 0%,100%{opacity:var(--pulse-high,1)}
+ 50%{opacity:var(--pulse-low,.52)}
 }
 @keyframes celebrateCake{
- 0%,100%{opacity:1;transform:scale(1.05)}
- 50%{opacity:.56;transform:scale(.9)}
+ 0%,100%{opacity:1;transform:scale(1)}
+ 50%{opacity:.38;transform:scale(.88)}
 }
 body:has(dialog[open]) .day.birthday-now,
 body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
@@ -357,7 +358,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 /* Same day proportions. The panel below the separator scrolls on its own. */
 :root{--mint:#73e67c}
 .day.mint{background:var(--mint)!important;color:#001c17}
-.day.mint .day-note{font-weight:900;font-size:clamp(7px,1.9vw,9px);letter-spacing:-.08px}
+
 .color-opt{width:min(10.65vw,49px)}
 .container{overflow:hidden}
 .calendar-wrapper{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-block:2px 3px;scrollbar-width:none}
@@ -376,49 +377,50 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
  .days{min-height:230px}
 }
 #panelNav{flex:none;display:flex;align-items:center;margin:5px 12px 4px;gap:4px;padding:3px;border-radius:13px;background:#1a1a1e}
-#panelNav button{flex:1;min-width:0;min-height:34px;padding:2px 0;border:none;border-radius:10px;font-size:clamp(12px,3.35vw,15px);letter-spacing:-.15px;color:#c3c4cd;background:transparent}
-#panelNav button[aria-pressed=true]{color:white;background:#39393e;box-shadow:0 1px 3px #0005}
+#panelNav button{flex:1;min-width:0;min-height:34px;padding:2px 0;border:none;border-radius:10px;font-size:clamp(11px,3.25vw,14px);letter-spacing:-.15px;color:#c3c4cd;background:transparent}
+#panelNav button[aria-pressed=true],#panelNav #opt[aria-expanded=true]{color:white;background:#39393e;box-shadow:0 1px 3px #0005}
+#panelNav #opt{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;letter-spacing:.15px}
+#panelNav #opt svg{width:15px;height:15px;flex:none}
 #panelNav button[hidden],#dayPanel>section[hidden]{display:none}
 #panelNav button:focus-visible,#dayPanel button:focus-visible{outline-offset:-2px}
 #panelNav,#dayPanel,#dayPanel button{-webkit-tap-highlight-color:transparent}
 /* No nested snap scroller. Only oversized page contents scroll natively. */
 #dayPanel{position:relative;flex:1 0 clamp(170px,21dvh,178px);min-height:0;overflow:hidden;overflow-anchor:none}
 #dayPanel>section{
- height:100%;margin:0;padding:3px 12px;display:flex;flex-direction:column;
+ height:100%;margin:0;padding:6px 12px 4px;display:flex;flex-direction:column;
  overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
 }
 #dayPanel>section:focus{outline:none}
 #dayPanel>section>*{flex:none}
-#dayPanel>section::before,#dayPanel>section::after{content:"";flex:1 0 0}
-#dayPanel .wxhead{padding-top:0;min-height:54px}
-.panelHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
-.panelHead h2{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.45px}
-.panelHead h2 svg{width:23px;height:23px}
-.panelHead>span{font-size:14px;color:#b7b7bf}
-.plusTotalCard{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mint);background:#10341b;border:1px solid #347a40;border-radius:16px;padding:clamp(14px,2.4dvh,26px) 20px}
-.plusTotalCard h2{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.35px}
-.plusTotalCard svg{width:24px;height:24px}
-#totalUnit{display:block;color:#d4ede5;font-size:15px;margin-top:5px}
+#dayPanel .panelHead,#dayPanel .wxhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;min-height:36px;margin:0 0 6px}
+#dayPanel .wxhead>div{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
+#dayPanel .panelHead h2,#dayPanel .city{display:flex;align-items:center;gap:7px;min-width:0;font-size:20px;letter-spacing:-.4px;line-height:1.15}
+#dayPanel .panelHead h2 svg,#dayPanel .city svg{width:22px;height:22px;flex:none}
+#dayPanel .panelHead>span,#dayPanel #detail{font-size:13px;font-weight:500;line-height:1.25;color:#b7b7bf;text-align:right;max-width:54%;margin:0;overflow-wrap:anywhere}
+#dayPanel .panelHead>span{white-space:nowrap}
+#dayPanel .city #place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plusTotalCard{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:109px;color:var(--mint);background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;padding:12px 16px}
+#totalUnit{display:block;color:#e1e1e7;font-size:15px;line-height:1.3;font-weight:600}
 #plusTotal{font-size:clamp(38px,12vw,56px);letter-spacing:-1.6px;line-height:1;font-variant-numeric:tabular-nums}
-#monthPeople{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.monthlyPerson{display:flex;flex:1 1 auto;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;color:#fff;text-align:left;font-size:15px;line-height:1.25}
+#monthPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:6px;align-items:stretch}
+.monthlyPerson{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:11px;color:#fff;text-align:left;font-size:15px;line-height:1.25}
 .monthlyPerson .when{flex:none;min-width:47px;padding-right:8px;border-right:1px solid #44444a;font:inherit;font-weight:600;font-variant-numeric:tabular-nums;color:#cacacf;white-space:nowrap}
 .monthlyPerson .personName{font:inherit;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .monthlyPerson.today{border-color:#f594b1}
-#monthPeople p{font-size:14px;color:#b7b7bf;line-height:1.4;padding-bottom:4px}
-@media(max-height:763px){#panelNav{margin-block:2px}#panelNav button{min-height:31px}#dayPanel .wxhead{min-height:50px}#dayPanel{flex-basis:152px}}
+#monthPeople p{grid-column:1/-1;font-size:14px;color:#b7b7bf;line-height:1.4;padding-bottom:4px}
+@media(max-height:763px){#panelNav{margin-block:2px}#panelNav button{min-height:31px}#dayPanel{flex-basis:152px}.plusTotalCard{min-height:94px}}
 @media(max-height:575px){#panelNav button{min-height:27px}#dayPanel{flex-basis:min(152px,31dvh)}}
-@media(max-width:365px){#panelNav button{font-size:12px}.panelHead h2{font-size:18px}.panelHead>span{font-size:13px}.color-opt{width:10.1vw}}
+@media(max-width:365px){#panelNav button{font-size:11.5px}#dayPanel .panelHead h2,#dayPanel .city{font-size:18px}#dayPanel .panelHead>span,#dayPanel #detail{font-size:12px}.color-opt{width:10.1vw}}
 /* Compact options with a 44px close target and centered title. */
 #opts{padding:10px 16px max(14px,env(safe-area-inset-bottom))}
 #opts::before{display:none}
 #opts .sheet-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;margin-bottom:8px}
 #optsTitle{grid-column:2;grid-row:1;text-align:center;font-size:21px;line-height:1.15}
 #closeOpt{grid-column:1;grid-row:1;display:grid;place-items:center;padding:0;margin:0;border-radius:50%;background:none;color:#f5f5f7;appearance:none;-webkit-appearance:none}
-#closeOpt svg,#closeDay svg{display:block;box-sizing:border-box;width:32px;height:32px;padding:8px;border-radius:50%;background:#343439}
-#closeOpt:active svg,#closeDay:active svg{background:#56565c}
+#closeOpt svg,#closeDay svg,#bClose svg,#bCancel svg{display:block;box-sizing:border-box;width:32px;height:32px;padding:8px;border-radius:50%;background:#343439}
+#closeOpt:active svg,#closeDay:active svg,#bClose:active svg,#bCancel:active svg{background:#56565c}
 #modal .sheet-top{gap:8px}
-#closeDay{flex:0 0 44px;display:grid;place-items:center;padding:0;margin:0 -6px 0 0;border-radius:50%;background:none;color:#f5f5f7;appearance:none;-webkit-appearance:none}
+#closeDay,#bClose,#bCancel{flex:0 0 44px;display:grid;place-items:center;padding:0;margin:0 -6px 0 0;border-radius:50%;background:none;color:#f5f5f7;appearance:none;-webkit-appearance:none}
 #opts .commands{padding:0 13px;border-radius:15px}
 #opts .commands button{font-size:15px;line-height:1.2;padding:10px 0;gap:11px;min-height:46px}
 #opts .commands svg{width:22px;height:22px}
@@ -474,6 +476,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
   <button type="button" id="showPeople" aria-controls="peopleSection" hidden>Compleanni</button>
   <button type="button" id="showWeather" aria-controls="weatherSection" aria-pressed="true">Meteo</button>
   <button type="button" id="showTotal" aria-controls="recap">SMART+</button>
+  <button type="button" id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
 </div>
 <div id="dayPanel" role="region" aria-label="Riepilogo e meteo">
 <section id="peopleSection" hidden class="panelSection" aria-labelledby="peopleTitle">
@@ -492,16 +495,14 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
 <section id="weatherSection" class="weather" aria-labelledby="wxTitle">
 <div class="wxhead">
 <div><h2 class="city" id="wxTitle"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10c0 5-8 12-8 12S2 15 2 10a8 8 0 1 1 16 0Z"/><circle cx="10" cy="10" r="3"/></svg><span id="place">Torino</span></h2><div id="detail" aria-live="polite">Meteo · 7 giorni</div></div>
-<button id="opt" aria-controls="opts" aria-haspopup="dialog" aria-expanded="false" aria-label="OPT · Opzioni"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>OPT</button>
+
 </div>
 <div id="forecast" role="group" aria-label="Meteo per sette giorni"></div>
 <p id="weatherWarning" role="status"></p>
 </section>
 <section id="recap" class="panelSection" aria-labelledby="plusTitle" hidden>
-  <div class="plusTotalCard"><div>
-   <h2 id="plusTitle"><svg viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10.5 12 2l10 8.5M5 8v7m14-7v7"/><rect x="7.5" y="12" width="9" height="7" rx="1"/><path d="M5 21h14"/></svg>SMART+</h2>
-   <span id="totalUnit">giorni inseriti</span>
-   </div><strong id="plusTotal" aria-live="polite">0</strong>
+  <div class="panelHead"><h2 id="plusTitle"><svg viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10.5 12 2l10 8.5M5 8v7m14-7v7"/><rect x="7.5" y="12" width="9" height="7" rx="1"/><path d="M5 21h14"/></svg> SMART+</h2></div>
+  <div class="plusTotalCard"><span id="totalUnit">giorni inseriti</span><strong id="plusTotal" aria-live="polite">0</strong>
   </div>
  </section>
 </div>
@@ -517,7 +518,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
  <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
  <path stroke-linecap="round" d="M1 19.5h18"/>
  </g>
-</svg> Compleanni</h2><button class="close-btn" id="bClose" aria-label="Chiudi compleanni">×</button></div>
+</svg> Compleanni</h2><button class="close-btn" id="bClose" aria-label="Chiudi compleanni"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
     <div class="bToolbar"><button id="bNew">＋ Aggiungi</button><button id="bImport">Importa file</button></div>
     <input id="bFile" type="file" accept=".json,application/json" hidden>
     <p id="bStatus" role="status"></p>
@@ -536,7 +537,7 @@ body:has(dialog[open]) .day.birthday-now>.cakeArt{animation:none!important}
  <path fill="#fffdf3" d="M2 13Q.5 8.7 5 8.7h10q4.4 0 3 4.3-2.1 2.3-4-.4-2.1 3-4-.1-2.1 3-4 .1-2 2.6-4 .4Z"/>
  <path stroke-linecap="round" d="M1 19.5h18"/>
  </g>
-</svg> <span id="bAction"></span></h2><button type="button" class="close-btn" id="bCancel" aria-label="Annulla">×</button></div>
+</svg> <span id="bAction"></span></h2><button type="button" class="close-btn" id="bCancel" aria-label="Annulla"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
   <label for="bName" class="label-row">Nome</label>
   <input id="bName" class="note-input" type="text" autocomplete="off" placeholder="Nome della persona" required maxlength="100">
   <div class="bFields">
@@ -1106,21 +1107,31 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
 
         let displayedMonth=null, birthdayTimer;
         // Local wall-clock boundaries, including days when the UTC offset changes.
+        function birthdayWindow(date,now) {
+            const year=date.getFullYear(),month=date.getMonth(),day=date.getDate();
+            const start=new Date(year,month,day-1,1,0,0,0);
+            const end=new Date(year,month,day,23,0,0,0);
+            return now>=start && now<end;
+        }
         function scheduleCalendarRefresh(now) {
             clearTimeout(birthdayTimer);
             if (document.hidden) return;
-            const y = now.getFullYear(), m = now.getMonth();
-            const end = now.getHours() < 23 && birthdays.some(b=>b.date===getDateString(now).slice(5));
-            const next = new Date(y, m, now.getDate(), end ? 23 : 24);
-            birthdayTimer = setTimeout(() => {
-                if (document.hidden) return;
-                const current = new Date();
-                // Follow today across a month boundary only when viewing the current month.
-                if (currentDate.getFullYear()===y && currentDate.getMonth()===m) {
-                    currentDate = new Date(current.getFullYear(), current.getMonth(), 1);
+            const y=now.getFullYear(), m=now.getMonth(), d=now.getDate();
+            const tomorrow=new Date(y,m,d+1);
+            const start=new Date(y,m,d,1);
+            const end=new Date(y,m,d,23);
+            const boundaries=[tomorrow];
+            if(now<start && birthdays.some(b=>b.date===getDateString(tomorrow).slice(5)))boundaries.push(start);
+            if(now<end && birthdays.some(b=>b.date===getDateString(now).slice(5)))boundaries.push(end);
+            const next=Math.min(...boundaries.map(date=>date.getTime()));
+            birthdayTimer=setTimeout(()=>{
+                if(document.hidden)return;
+                const current=new Date();
+                if(currentDate.getFullYear()===y && currentDate.getMonth()===m){
+                    currentDate=new Date(current.getFullYear(),current.getMonth(),1);
                 }
                 renderCalendar();
-            }, Math.max(0, next.getTime() - Date.now()));
+            },Math.max(1,next-Date.now()));
         }
         function renderCalendar() {
             const container = document.getElementById('daysContainer');
@@ -1188,9 +1199,9 @@ function drawRecap(year,month,title,holidays,today,monthChanged){
                 if(color==='red' && !dayEl.disabled) addFlame(dayEl,i);
                 if((color==='green' || color==='mint') && !dayEl.disabled) addCottage(dayEl,i);
                 const people = birthdays.filter(b=>b.date===dStr.slice(5));
-                if (people.length && !dayEl.disabled) {
+                if (people.length) {
                     dayEl.classList.add('has-bday');
-                    if (dStr === todayStr && now.getHours() < 23) dayEl.classList.add('birthday-now');
+                    if (birthdayWindow(iterDate,now)) dayEl.classList.add('birthday-now');
                     dayEl.append(bIcon());
                 }
                 dayEl.append(number, text);
