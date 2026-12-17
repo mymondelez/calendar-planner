@@ -183,8 +183,9 @@ button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:1px}
 .day.is-today{outline-offset:0}
 .today-btn{background:#086be1}
 button:active{filter:brightness(.77)}
-.weather{margin:0 12px;flex:none;border-top:1px solid #2c2c2e}
-.gap{--base-gap:16px;height:var(--base-gap);flex-shrink:0}
+.weather{margin:0 12px;flex:none;padding-top:1px}
+.gap{--base-gap:16px;height:var(--base-gap);flex-shrink:0;position:relative}
+.gap::before{content:"";position:absolute;inset:50% 12px auto;height:1px;background:#2c2c2e}
 /* Use only spare vertical space on phones, without shrinking calendar cells. */
 @media(max-width:559px){.gap{flex-grow:1;max-height:calc(var(--base-gap) + 30px)}}
 .wxhead{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 10px}
