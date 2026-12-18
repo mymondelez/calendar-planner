@@ -539,6 +539,9 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     padding:env(safe-area-inset-top) 24px calc(env(safe-area-inset-bottom) + 48px);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:0; background:#000; color:#fff; cursor:pointer;
+    --launch-swatch-size:min(12.65vw,55px);
+    --launch-swatch-gap:22px;
+    --launch-logo-size:calc(var(--launch-swatch-size) + var(--launch-swatch-size) + var(--launch-swatch-size) + var(--launch-swatch-gap) + var(--launch-swatch-gap));
     -webkit-tap-highlight-color:transparent; touch-action:manipulation;
     opacity:1; transition:opacity 1.12s cubic-bezier(.33,.02,.25,1); filter:none;
 }
@@ -546,16 +549,16 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 #launchScreen:active{background:#000;filter:none;transform:none}
 #launchScreen:focus-visible{outline:2px solid #d5ef58;outline-offset:-10px}
 #launchScreen .launch-logo-frame{
-    display:grid;place-items:center;width:163px;height:163px;flex:none;
+    display:grid;place-items:center;width:var(--launch-logo-size);height:var(--launch-logo-size);flex:none;
 }
 #launchScreen .launch-logo-art {
-    display:block; position:relative; overflow:hidden; width:116px; height:116px;
-    border-radius:27px; isolation:isolate;
+    display:block; position:relative; overflow:hidden; width:100%; height:100%;
+    border-radius:23.2759%; isolation:isolate;
     /* Explicit clipping avoids Safari's rounded-overflow compositing bug. */
-    -webkit-clip-path:inset(0 round 27px);clip-path:inset(0 round 27px);
+    -webkit-clip-path:inset(0 round 23.2759%);clip-path:inset(0 round 23.2759%);
     -webkit-mask-image:-webkit-radial-gradient(white,black);
     box-shadow:none;
-    transform:scale(1.4);
+    transform:scale(1);
     animation:daysLaunchLogo 1.78s cubic-bezier(.22,.65,.25,1) both,
               daysLaunchPulse 5.6s 1.78s ease-in-out infinite;
 }
@@ -564,7 +567,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 #launchScreen .launch-logo-art::after{
     content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
     border-radius:inherit;opacity:.42;
-    -webkit-clip-path:inset(0 round 27px);clip-path:inset(0 round 27px);
+    -webkit-clip-path:inset(0 round 23.2759%);clip-path:inset(0 round 23.2759%);
     background-repeat:no-repeat;
 }
 #launchScreen .launch-logo-art::before{
@@ -589,11 +592,11 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     50%{opacity:.87;background-position:100% 0}
 }
 #launchScreen .launch-icons{
-    display:flex;align-items:center;justify-content:center;gap:22px;
-    margin-top:39px;height:min(12.65vw,55px);flex:none;
+    display:flex;align-items:center;justify-content:center;gap:var(--launch-swatch-gap);
+    margin-top:39px;height:var(--launch-swatch-size);width:var(--launch-logo-size);flex:none;
 }
 #launchScreen .launch-icon{
-    display:grid;place-items:center;width:min(12.65vw,55px);height:min(12.65vw,55px);aspect-ratio:1;
+    display:grid;place-items:center;width:var(--launch-swatch-size);height:var(--launch-swatch-size);aspect-ratio:1;
     border-radius:50%;background:var(--swatch);flex:none;
     animation:daysLaunchIcon .93s cubic-bezier(.25,.65,.25,1) both;
     animation-delay:var(--appear);
@@ -607,8 +610,8 @@ html.stop #launchScreen .ember,html.stop #launchScreen .cottage,html.stop #launc
 }
 #launchScreen.leaving{opacity:0;pointer-events:auto}
 html.phone-landscape #launchScreen{visibility:hidden}
-@keyframes daysLaunchLogo {from{opacity:0;transform:scale(1)}to{opacity:1;transform:scale(1.4)}}
-@keyframes daysLaunchPulse {0%,100%{transform:scale(1.4)}50%{transform:scale(1.26)}}
+@keyframes daysLaunchLogo {from{opacity:0;width:116px;height:116px}to{opacity:1;width:100%;height:100%}}
+@keyframes daysLaunchPulse {0%,100%{transform:scale(1)}50%{transform:scale(.92)}}
 @keyframes daysLaunchIcon {from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes daysLaunchHint {from{opacity:0}to{opacity:1}}
 html.stop #launchScreen,html.stop #launchScreen *{animation:none!important;transition:none!important}
