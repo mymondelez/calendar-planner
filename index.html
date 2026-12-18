@@ -20,8 +20,7 @@
         }
         
         :root {
-            --bg-primary: #080e17; --bg-secondary: #1c1c1e; --border-color: #333;
-            --app-background: radial-gradient(ellipse at 50% 38%, #1c3040 0%, #142534 36%, #0a1620 68%, #05090e 100%);
+            --bg-primary: #000000; --bg-secondary: #1c1c1e; --border-color: #333;
             --text-primary: #ffffff; --text-secondary: #888;
             --red: #ff3b30; --yellow: #ccff00; --green: #28cd41; --blue: #007aff;
             --yellow-faded: rgba(204, 255, 0, 0.25);
@@ -34,8 +33,6 @@
             color: var(--text-primary); 
             overflow: hidden; 
         }
-
-        body { background: var(--app-background); }
 
         .container { 
             display: flex; flex-direction: column; 
@@ -224,7 +221,7 @@ button:active{filter:brightness(.77)}
 #info{margin:14px 3px 0;font-size:14px;color:#d0d5df;line-height:1.45}
 #opts a{color:#91c7ff}
 #opts .source{margin:10px 3px 0;color:#a6acb7;font-size:12px}
-@media(min-width:560px){body{background:#101115}.container{background:var(--app-background);padding-inline:5px;border-inline:1px solid #262628;height:min(100dvh,875px);margin:max(0px,calc((100dvh - 875px)/2)) auto}dialog[open]{bottom:max(0px,calc((100dvh - 875px)/2));max-width:480px}}
+@media(min-width:560px){body{background:#101115}.container{background:black;padding-inline:5px;border-inline:1px solid #262628;height:min(100dvh,875px);margin:max(0px,calc((100dvh - 875px)/2)) auto}dialog[open]{bottom:max(0px,calc((100dvh - 875px)/2));max-width:480px}}
 #opts fieldset{margin-top:16px;border:0;min-width:0}
 #opts .location-info{position:relative}
 #opts .location-info summary{position:absolute;right:-5px;bottom:100%;width:40px;height:32px;display:grid;place-items:center;list-style:none;cursor:pointer;color:#91c7ff}
@@ -541,9 +538,11 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     width:100%; height:100%; border:0; border-radius:0;
     padding:env(safe-area-inset-top) 24px calc(env(safe-area-inset-bottom) + 48px);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:0; background:#080e17; color:#fff; cursor:pointer;
-    background-image:radial-gradient(ellipse at 50% 40%,#23374b 0%,#142233 35%,#080e17 69%,#000 100%);
-    background-size:120% 120%;background-position:50% 50%;
+    gap:0; background:#000; color:#fff; cursor:pointer;
+    /* Fade into the black native safe areas, so Safari cannot expose a hard edge. */
+    background-image:linear-gradient(to bottom,#000 0%,transparent 14%,transparent 73%,#000 100%),radial-gradient(ellipse at 50% 40%,#172431 0%,#0d1621 35%,#05090f 69%,#000 100%);
+    background-size:100% 100%,120% 120%;background-position:0 0,50% 50%;
+    background-repeat:no-repeat;
     animation:daysLaunchNight 15s ease-in-out infinite;
     --launch-swatch-size:min(12.65vw,55px);
     --launch-swatch-gap:22px;
@@ -553,7 +552,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
 }
 #launchScreen[hidden]{display:none!important}
 #launchScreen:active{filter:none;transform:none}
-@keyframes daysLaunchNight{0%,100%{background-position:50% 50%}50%{background-position:50% 42%}}
+@keyframes daysLaunchNight{0%,100%{background-position:0 0,50% 50%}50%{background-position:0 0,50% 42%}}
 #launchScreen:focus-visible{outline:2px solid #d5ef58;outline-offset:-10px}
 #launchScreen .launch-logo-frame{
     display:grid;place-items:center;width:var(--launch-logo-size);height:var(--launch-logo-size);flex:none;
