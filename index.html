@@ -538,7 +538,10 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     width:100%; height:100%; border:0; border-radius:0;
     padding:env(safe-area-inset-top) 24px calc(env(safe-area-inset-bottom) + 48px);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:0; background:#000; color:#fff; cursor:pointer;
+    gap:0; background:#080e17; color:#fff; cursor:pointer;
+    background-image:radial-gradient(ellipse at 50% 40%,#23374b 0%,#142233 35%,#080e17 69%,#000 100%);
+    background-size:120% 120%;background-position:50% 50%;
+    animation:daysLaunchNight 15s ease-in-out infinite;
     --launch-swatch-size:min(12.65vw,55px);
     --launch-swatch-gap:22px;
     --launch-logo-size:calc(var(--launch-swatch-size) + var(--launch-swatch-size) + var(--launch-swatch-size) + var(--launch-swatch-gap) + var(--launch-swatch-gap));
@@ -546,7 +549,8 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     opacity:1; transition:opacity 1.12s cubic-bezier(.33,.02,.25,1); filter:none;
 }
 #launchScreen[hidden]{display:none!important}
-#launchScreen:active{background:#000;filter:none;transform:none}
+#launchScreen:active{filter:none;transform:none}
+@keyframes daysLaunchNight{0%,100%{background-position:50% 50%}50%{background-position:50% 42%}}
 #launchScreen:focus-visible{outline:2px solid #d5ef58;outline-offset:-10px}
 #launchScreen .launch-logo-frame{
     display:grid;place-items:center;width:var(--launch-logo-size);height:var(--launch-logo-size);flex:none;
