@@ -539,7 +539,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:0; background:#000; color:#fff; cursor:pointer;
     -webkit-tap-highlight-color:transparent; touch-action:manipulation;
-    opacity:1; transition:opacity .46s ease; filter:none;
+    opacity:1; transition:opacity 1.12s cubic-bezier(.33,.02,.25,1); filter:none;
 }
 #launchScreen[hidden]{display:none!important}
 #launchScreen:active{background:#000;filter:none;transform:none}
@@ -555,34 +555,37 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     -webkit-mask-image:-webkit-radial-gradient(white,black);
     box-shadow:none;
     transform:scale(1.4);
-    animation:daysLaunchLogo 1.78s cubic-bezier(.22,.65,.25,1) both;
+    animation:daysLaunchLogo 1.78s cubic-bezier(.22,.65,.25,1) both,
+              daysLaunchPulse 5.6s 1.78s ease-in-out infinite;
 }
 #launchScreen .launch-logo{display:block;width:100%;height:100%;border-radius:inherit}
 #launchScreen .launch-logo-art::before,
 #launchScreen .launch-logo-art::after{
     content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-    border-radius:inherit;opacity:.24;
+    border-radius:inherit;opacity:.42;
     -webkit-clip-path:inset(0 round 27px);clip-path:inset(0 round 27px);
     background-repeat:no-repeat;
 }
 #launchScreen .launch-logo-art::before{
-    background-image:radial-gradient(ellipse 43% 29% at 10% 2%,rgba(255,255,255,.50),rgba(255,255,240,.12) 48%,transparent 100%);
-    background-size:120% 100%;
-    animation:daysLogoReflection 8.2s 1.78s ease-in-out infinite;
+    /* A traveling ivory highlight plus warm gold creates real contrast on yellow. */
+    background-image:radial-gradient(ellipse 39% 27% at 22% 0%,rgba(255,255,255,.95),rgba(255,255,249,.56) 40%,transparent 100%),
+                     radial-gradient(ellipse 44% 24% at 88% 0%,rgba(255,174,4,.65),transparent 100%);
+    background-size:142% 100%;
+    animation:daysLogoReflection 7.6s 1.78s ease-in-out infinite;
 }
 #launchScreen .launch-logo-art::after{
-    background-image:radial-gradient(ellipse 64% 25% at 24% 100%,rgba(255,255,214,.55),transparent 100%),
-                     radial-gradient(ellipse 50% 20% at 82% 100%,rgba(255,255,161,.33),transparent 100%);
-    background-size:115% 100%;
-    animation:daysLogoGlow 9s 1.78s ease-in-out infinite;
+    background-image:radial-gradient(ellipse 58% 23% at 18% 100%,rgba(255,255,229,.95),rgba(255,247,165,.40) 56%,transparent 100%),
+                     radial-gradient(ellipse 56% 24% at 87% 100%,rgba(255,167,0,.78),transparent 100%);
+    background-size:142% 100%;
+    animation:daysLogoGlow 8.8s 1.78s ease-in-out infinite;
 }
 @keyframes daysLogoReflection {
-    0%,100%{opacity:.22;background-position:100% 0}
-    50%{opacity:.52;background-position:0 0}
+    0%,100%{opacity:.38;background-position:100% 0}
+    50%{opacity:.92;background-position:0 0}
 }
 @keyframes daysLogoGlow {
-    0%,100%{opacity:.22;background-position:100% 0}
-    50%{opacity:.48;background-position:0 0}
+    0%,100%{opacity:.40;background-position:0 0}
+    50%{opacity:.87;background-position:100% 0}
 }
 #launchScreen .launch-icons{
     display:flex;align-items:center;justify-content:center;gap:22px;
@@ -611,9 +614,10 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     left:24px;right:24px;text-align:center; font-size:14px; font-weight:500; letter-spacing:.035em; color:#a0a0a0;
     animation:daysLaunchHint 1.05s 2.52s ease both;
 }
-#launchScreen.leaving{opacity:0;pointer-events:none}
+#launchScreen.leaving{opacity:0;pointer-events:auto}
 html.phone-landscape #launchScreen{visibility:hidden}
 @keyframes daysLaunchLogo {from{opacity:0;transform:scale(1)}to{opacity:1;transform:scale(1.4)}}
+@keyframes daysLaunchPulse {0%,100%{transform:scale(1.4)}50%{transform:scale(1.26)}}
 @keyframes daysLaunchIcon {from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes daysLaunchHint {from{opacity:0}to{opacity:1}}
 html.stop #launchScreen,html.stop #launchScreen *{animation:none!important;transition:none!important}
@@ -1060,7 +1064,9 @@ ON</button></div>
                 window.startDaysMusic?.();
                 document.querySelector('.container')?.removeAttribute('inert');
                 launchScreen.classList.add('leaving');
-                setTimeout(()=>{launchScreen.hidden=true},480);
+                const noMotion=document.documentElement?.classList.contains('stop')||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+                if(noMotion)launchScreen.hidden=true;
+                else setTimeout(()=>{launchScreen.hidden=true},1160);
             });
         }
         document.addEventListener('cancel',e=>{if(e.target?.tagName==='DIALOG')playClose()},true);
