@@ -540,7 +540,7 @@ html.phone-landscape dialog::backdrop{background:transparent!important;backdrop-
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:0; background:#000; color:#fff; cursor:pointer;
     /* Fade into the black native safe areas, so Safari cannot expose a hard edge. */
-    background-image:linear-gradient(to bottom,#000 0%,transparent 14%,transparent 73%,#000 100%),radial-gradient(ellipse at 50% 40%,#172431 0%,#0d1621 35%,#05090f 69%,#000 100%);
+    background-image:linear-gradient(to bottom,#000 0%,#000 max(env(safe-area-inset-top),64px),transparent calc(max(env(safe-area-inset-top),64px) + 15vh),transparent 73%,#000 100%),radial-gradient(ellipse at 50% 40%,#172431 0%,#0d1621 35%,#05090f 69%,#000 100%);
     background-size:100% 100%,120% 120%;background-position:0 0,50% 50%;
     background-repeat:no-repeat;
     animation:daysLaunchNight 15s ease-in-out infinite;
